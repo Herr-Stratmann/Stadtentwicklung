@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { HILFE_REIHENFOLGE, naechsteHilfe, kannAuswerten, bewerte, neuerQuizZustand, antworte, nochmal } from '../js/quiz.js';
+
+const aufgabe = {
+  id: 't1', stadtId: 's', stufe: 2,
+  epochen: { zulaessig: ['hochmittelalter', 'industrialisierung'], mindestens: 2 },
+  merkmale: { tragend: ['ovale_mauer', 'marktplatz', 'raster'], zulaessig: ['kirche'] },
+  begruendung: 'Ovaler Kern und Rasterviertel.'
+};
+const merk = ['ovale_mauer', 'marktplatz'];
+
+test('Hilfereihenfolge ist Luftbild, Karte, Schwarzplan', () => {
+  assert.deepEqual(HILFE_REIHENFOLGE, ['luftbild', 'karte', 'schwarzplan']);
+  assert.equal(naechsteHilfe('luftbild'), 'karte');
+  assert.equal(naechsteHilfe('karte'), 'schwarzplan');
+  assert.equal(naechsteHilfe('schwarzplan'), null);
+});
+
+test('Epochenpunkt nur bei allen zulässigen und genug Epochen', () => {
+  assert.equal(bewerte(aufgabe, { epochen: ['hochmittelalter', 'industrialisierung'], merkmale: merk, hilfen: [] }).epochePunkt, true);
+  assert.equal(bewerte(aufgabe, { epochen: ['hochmittelalter'], merkmale: merk, hilfen: [] }).epochePunkt, false);
+  assert.equal(bewerte(aufgabe, { epochen: ['hochmittelalter', 'industrialisierung', 'jh20'], merkmale: merk, hilfen: [] }).epochePunkt, false);
+});
+
+test('Merkmalspunkt braucht zwei tragende und keine falschen Merkmale', () => {
+  const e = ['hochmittelalter', 'industrialisierung'];
+  assert.equal(bewerte(aufgabe, { epochen: e, merkmale: ['ovale_mauer', 'marktplatz'], hilfen: [] }).merkmalPunkt, true);
+  assert.equal(bewerte(aufgabe, { epochen: e, merkmale: ['ovale_mauer', 'kirche'], hilfen: [] }).merkmalPunkt, false);
+  const r = bewerte(aufgabe, { epochen: e, merkmale: ['ovale_mauer'], hilfen: [] });
+  assert.equal(r.merkmalPunkt, false);
+  assert.deepEqual(r.fehlendeMerkmale, ['marktplatz', 'raster']);
+  const f = bewerte(aufgabe, { epochen: e, merkmale: ['ovale_mauer', 'marktplatz', 'bahnhof'], hilfen: [] });
+  assert.equal(f.merkmalPunkt, false);
+  assert.deepEqual(f.falscheMerkmale, ['bahnhof']);
+});
+
+test('Bei nur einem tragenden Merkmal genügt eines', () => {
+  const a1 = { ...aufgabe, merkmale: { tragend: ['raster'], zulaessig: [] } };
+  assert.equal(bewerte(a1, { epochen: ['hochmittelalter', 'industrialisierung'], merkmale: ['raster'], hilfen: [] }).merkmalPunkt, true);
+});
+
+test('Hilfen werden zurückgegeben und ändern keinen Punkt', () => {
+  const ant = { epochen: ['hochmittelalter', 'industrialisierung'], merkmale: merk };
+  const ohne = bewerte(aufgabe, { ...ant, hilfen: [] });
+  const mit = bewerte(aufgabe, { ...ant, hilfen: ['luftbild', 'karte'] });
+  assert.deepEqual(mit.hilfen, ['luftbild', 'karte']);
+  assert.equal(mit.epochePunkt, ohne.epochePunkt);
+  assert.equal(mit.merkmalPunkt, ohne.merkmalPunkt);
+  assert.equal(mit.begruendung, 'Ovaler Kern und Rasterviertel.');
+});
+
+test('Auswerten erst mit mindestens einer Epoche', () => {
+  assert.equal(kannAuswerten({ epochen: [] }), false);
+  assert.equal(kannAuswerten({ epochen: ['jh20'] }), true);
+});
+
+test('antworte sperrt, zweites antworte ändert nichts, nochmal setzt zurück', () => {
+  let z = neuerQuizZustand([aufgabe]);
+  assert.equal(z.aufgaben.t1.gesperrt, false);
+  z = antworte(z, 't1', { epochen: ['hochmittelalter', 'industrialisierung'], merkmale: merk, hilfen: ['karte'] });
+  assert.equal(z.aufgaben.t1.gesperrt, true);
+  assert.equal(z.aufgaben.t1.ergebnis.epochePunkt, true);
+  const z2 = antworte(z, 't1', { epochen: ['jh20'], merkmale: [], hilfen: [] });
+  assert.deepEqual(z2.aufgaben.t1, z.aufgaben.t1);
+  const z3 = nochmal(z2, 't1');
+  assert.equal(z3.aufgaben.t1.gesperrt, false);
+  assert.equal(z3.aufgaben.t1.ergebnis, null);
+  assert.deepEqual(z3.aufgaben.t1.antwort, { epochen: [], merkmale: [], hilfen: [] });
+  assert.equal(z.aufgaben.t1.gesperrt, true, 'Zustand ist unveränderlich');
+});
