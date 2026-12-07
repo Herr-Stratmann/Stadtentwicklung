@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartentest Stadtentstehung</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#111}
+  header{padding:16px 20px;background:#0a2540;color:#fff}
+  header h1{margin:0 0 4px;font-size:22px}
+  .zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  input{font-size:16px;padding:8px;min-width:260px;border-radius:6px;border:0}
+  button{font-size:16px;padding:10px 16px;min-height:44px;border-radius:6px;border:0;background:#ff5c8a;color:#fff}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:12px}
+  .kachel{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px #0002}
+  .kachel h2{font-size:15px;margin:0;padding:8px 10px}
+  .karte{height:260px}
+  .status{padding:6px 10px;font-size:14px;border-top:1px solid #eee}
+  .ok{color:#0a7a2f}.fehler{color:#b00020}
+  textarea{width:calc(100% - 24px);margin:0 12px 16px;height:160px;font:13px monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kartentest: Laden die Luftbild- und Kartendienste?</h1>
+  <div>Wegwerf-Testseite. Jede Kachel misst die Zeit bis zur fertigen Ansicht.</div>
+  <div class="zeile">
+    <input id="key" type="text" placeholder="Esri-API-Schlüssel (optional)" autocomplete="off">
+    <button id="start">Test starten / neu starten</button>
+    <button id="kopieren">Ergebnis kopieren</button>
+  </div>
+</header>
+<main id="raster"></main>
+<textarea id="ausgabe" readonly></textarea>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+  const KOELN=[6.9585,50.9375], BCN=[2.1630,41.3920], BRISACH=[7.5285,48.0170];
+  const raster=(id,url,attr)=>({version:8,sources:{r:{type:'raster',tiles:[url],tileSize:256,maxzoom:19,attribution:attr}},layers:[{id:'r',type:'raster',source:'r'}]});
+  const schwarzplan={version:8,sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenStreetMap-Mitwirkende'}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':'#ffffff'}},
+            {id:'w',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#d9dde3'}},
+            {id:'b',type:'fill',source:'o','source-layer':'building',paint:{'fill-color':'#000000'}}]};
+  const tests=key=>[
+    {name:'Esri World Imagery mit Schlüssel',zentrum:KOELN,stil:key?raster('esri','https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(key),'Esri, Maxar, Earthstar Geographics'):null},
+    {name:'Esri World Imagery ohne Schlüssel (nur Vergleich)',zentrum:KOELN,stil:raster('esri0','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','Esri, Maxar, Earthstar Geographics')},
+    {name:'Geobasis NRW DOP (WMS)',zentrum:KOELN,stil:raster('nrw1','https://www.wms.nrw.de/geobasis/wms_nw_dop?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=nw_dop_rgb&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg','Land NRW (dl-de/zero-2-0)')},
+    {name:'Geobasis NRW DOP (WMTS)',zentrum:KOELN,stil:raster('nrw2','https://www.wmts.nrw.de/geobasis/wmts_nw_dop/tiles/nw_dop/EPSG_3857_16/{z}/{x}/{y}.jpeg','Land NRW (dl-de/zero-2-0)')},
+    {name:'IGN Spanien PNOA (Barcelona)',zentrum:BCN,stil:raster('pnoa','https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg','CC BY 4.0 scne.es')},
+    {name:'IGN Frankreich Orthophotos (Neuf-Brisach)',zentrum:BRISACH,stil:raster('ignfr','https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg','IGN – Licence Ouverte')},
+    {name:'OpenFreeMap Karte',zentrum:KOELN,stil:'https://tiles.openfreemap.org/styles/liberty'},
+    {name:'OpenFreeMap Schwarzplan',zentrum:KOELN,stil:schwarzplan}
+  ];
+  const ergebnisse={};
+  let karten=[];
+  const zeige=()=>{document.getElementById('ausgabe').value=['Gerät: '+navigator.userAgent,'Zeit: '+new Date().toLocaleString('de-DE'),...Object.entries(ergebnisse).map(([n,e])=>n+': '+e)].join('\n')};
+  const starte=()=>{
+    karten.forEach(m=>m.remove());karten=[];
+    const r=document.getElementById('raster');r.innerHTML='';
+    for(const k in ergebnisse)delete ergebnisse[k];
+    tests(document.getElementById('key').value.trim()).forEach((t,i)=>{
+      const box=document.createElement('section');box.className='kachel';
+      const h=document.createElement('h2');h.textContent=t.name;
+      const div=document.createElement('div');div.className='karte';div.id='k'+i;
+      const st=document.createElement('div');st.className='status';
+      box.append(h,div,st);r.append(box);
+      if(!t.stil){st.textContent='übersprungen (kein Schlüssel eingegeben)';ergebnisse[t.name]='übersprungen';zeige();return;}
+      st.textContent='lädt …';
+      const t0=performance.now();let fehler=0,fertig=false;
+      const m=new maplibregl.Map({container:div,style:t.stil,center:t.zentrum,zoom:16,pixelRatio:1,attributionControl:{compact:true}});
+      karten.push(m);
+      m.on('error',()=>{fehler++;if(!fertig){st.textContent='Fehler beim Laden ('+fehler+') …';st.className='status fehler';}});
+      m.once('idle',()=>{fertig=true;const s=((performance.now()-t0)/1000).toFixed(1);
+        const txt=fehler?('fertig nach '+s+' s, aber '+fehler+' Fehler'):('fertig nach '+s+' s');
+        st.textContent=txt;st.className='status '+(fehler?'fehler':'ok');ergebnisse[t.name]=txt;zeige();});
+      setTimeout(()=>{if(!fertig){st.textContent='nach 20 s nicht fertig ('+fehler+' Fehler)';st.className='status fehler';ergebnisse[t.name]='nach 20 s nicht fertig, '+fehler+' Fehler';zeige();}},20000);
+    });
+  };
+  document.getElementById('start').addEventListener('click',starte);
+  document.getElementById('kopieren').addEventListener('click',()=>{const a=document.getElementById('ausgabe');a.select();
+    (navigator.clipboard?navigator.clipboard.writeText(a.value):Promise.reject()).catch(()=>document.execCommand('copy'));});
+  starte();
+}
+</script>
+</body>
+</html>
