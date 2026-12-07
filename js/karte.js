@@ -1,0 +1,88 @@
+// Kartenanzeige mit MapLibre (global maplibregl, per <script> geladen).
+// Hält für die ganze Sitzung fest, welche Luftbildquellen ausgefallen sind.
+import { baueStil } from './stil.js';
+import { waehleLuftbildQuelle, anfangsAusfaelle, luftbildNachAusfall, LADE_TIMEOUT_MS } from './quellen.js';
+
+const sitzung = { esriKey: '', ausgefallen: anfangsAusfaelle('') };
+
+export function setzeEsriKey(key) {
+  sitzung.esriKey = key || '';
+  sitzung.ausgefallen = anfangsAusfaelle(sitzung.esriKey);
+}
+
+export const luftbildVerfuegbar = land => waehleLuftbildQuelle(land, sitzung.ausgefallen) !== null;
+
+// ausschnitt: {zentrum:[lon,lat], zoom:{start,min,max}, grenzen:[[w,s],[o,n]]}
+// opt: {land, onStatus({ansicht, quelle, zustand}), interaktiv}
+export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
+  const melde = opt.onStatus ?? (() => {});
+  const hinweis = document.createElement('div');
+  hinweis.className = 'karte-laedt';
+  hinweis.textContent = 'Karte lädt …';
+  container.classList.add('karte-rahmen');
+
+  const map = new maplibregl.Map({
+    container, style: { version: 8, sources: {}, layers: [] },
+    center: ausschnitt.zentrum, zoom: ausschnitt.zoom.start,
+    minZoom: ausschnitt.zoom.min, maxZoom: ausschnitt.zoom.max,
+    maxBounds: ausschnitt.grenzen, pixelRatio: 1,
+    dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    attributionControl: { compact: true }, interactive: opt.interaktiv !== false
+  });
+  map.touchZoomRotate.disableRotation();
+  container.append(hinweis);
+
+  let lauf = 0; // verhindert, dass alte Ladevorgänge neue überschreiben
+  let aktuell = null;
+
+  const zeige = (ziel) => {
+    const nr = ++lauf;
+    aktuell = ziel;
+    hinweis.hidden = false;
+    hinweis.textContent = 'Karte lädt …';
+    if (ziel !== 'luftbild') {
+      map.setStyle(baueStil(ziel));
+      melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'laedt' });
+      map.once('idle', () => { if (nr === lauf) { hinweis.hidden = true; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'bereit' }); } });
+      return;
+    }
+    const quelle = waehleLuftbildQuelle(opt.land, sitzung.ausgefallen);
+    if (!quelle) {
+      melde({ ansicht: 'luftbild', quelle: null, zustand: 'ausgefallen' });
+      zeige('karte');
+      return;
+    }
+    let geladen = 0;
+    let erledigt = false;
+    const ausfall = () => {
+      if (erledigt || nr !== lauf) return;
+      erledigt = true;
+      sitzung.ausgefallen = luftbildNachAusfall(opt.land, sitzung.ausgefallen, quelle.id).ausgefallen;
+      zeige('luftbild');
+    };
+    const beiDaten = e => { if (e.sourceId === 'luftbild' && e.tile) geladen++; };
+    map.on('data', beiDaten);
+    map.setStyle(baueStil('luftbild', { quelle, esriKey: sitzung.esriKey }));
+    melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'laedt' });
+    const timer = setTimeout(ausfall, LADE_TIMEOUT_MS);
+    map.once('idle', () => {
+      clearTimeout(timer);
+      map.off('data', beiDaten);
+      if (nr !== lauf || erledigt) return;
+      if (geladen === 0) { ausfall(); return; }
+      erledigt = true;
+      hinweis.hidden = true;
+      melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'bereit' });
+    });
+  };
+
+  map.on('error', () => {}); // Kachelfehler nicht in die Konsole werfen; Ausfall erkennt idle/Timeout
+  zeige(ansicht);
+
+  return {
+    map,
+    get ansicht() { return aktuell; },
+    wechsleAnsicht: zeige,
+    zerstoere() { lauf++; map.remove(); hinweis.remove(); }
+  };
+}
