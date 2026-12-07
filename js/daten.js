@@ -1,0 +1,34 @@
+// Prüft die Datenmodule auf Vollständigkeit und Querverweise. Leere Liste = gültig.
+export const EPOCHEN_IDS = ['roemerzeit', 'fruehmittelalter', 'hochmittelalter', 'spaetmittelalter', 'fruehe_neuzeit', 'industrialisierung', 'jh20'];
+
+export function pruefeDaten({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }) {
+  const fehler = [];
+  const epochen = new Set(EPOCHEN.map(e => e.id));
+  const merkmale = new Set(MERKMALE.map(m => m.id));
+  const staedte = new Set(STAEDTE.map(s => s.id));
+
+  for (const id of EPOCHEN_IDS) if (!epochen.has(id)) fehler.push(`Epoche fehlt: ${id}`);
+  for (const id of epochen) if (!EPOCHEN_IDS.includes(id)) fehler.push(`Unbekannte Epoche: ${id}`);
+  for (const e of EPOCHEN)
+    for (const m of e.merkmale) if (!merkmale.has(m)) fehler.push(`Epoche ${e.id}: unbekanntes Merkmal ${m}`);
+
+  for (const s of STAEDTE) {
+    if (!s.belege?.some(b => b.startsWith('https://'))) fehler.push(`Stadt ${s.id}: kein https-Beleg`);
+    for (const e of s.epochen) if (!epochen.has(e)) fehler.push(`Stadt ${s.id}: unbekannte Epoche ${e}`);
+  }
+
+  for (const a of AUFGABEN) {
+    if (!staedte.has(a.stadtId)) fehler.push(`Aufgabe ${a.id}: unbekannte Stadt ${a.stadtId}`);
+    for (const e of a.epochen.zulaessig) if (!epochen.has(e)) fehler.push(`Aufgabe ${a.id}: unbekannte Epoche ${e}`);
+    for (const m of [...a.merkmale.tragend, ...a.merkmale.zulaessig])
+      if (!merkmale.has(m)) fehler.push(`Aufgabe ${a.id}: unbekanntes Merkmal ${m}`);
+    if (a.stufe >= 2 && (a.epochen.zulaessig.length < 2 || a.epochen.mindestens < 2))
+      fehler.push(`Aufgabe ${a.id}: Stufe ${a.stufe} braucht mindestens 2 Epochen`);
+    const { start, min, max } = a.zoom;
+    if (min < 15 || max > 18 || start < min || start > max) fehler.push(`Aufgabe ${a.id}: Zoom außerhalb 15–18 oder Start nicht zwischen min und max`);
+    const [[w, s], [o, n]] = a.grenzen;
+    const [x, y] = a.zentrum;
+    if (x < w || x > o || y < s || y > n) fehler.push(`Aufgabe ${a.id}: Zentrum liegt außerhalb der Grenzen`);
+  }
+  return fehler;
+}
