@@ -1,6 +1,8 @@
 // Prüft die Datenmodule auf Vollständigkeit und Querverweise. Leere Liste = gültig.
 export const EPOCHEN_IDS = ['roemerzeit', 'fruehmittelalter', 'hochmittelalter', 'spaetmittelalter', 'fruehe_neuzeit', 'industrialisierung', 'jh20'];
 
+export const LAGEFAKTOR_IDS = ['furt', 'bucht', 'rohstoffe', 'handelswege', 'verteidigung'];
+
 export function pruefeDaten({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }) {
   const fehler = [];
   const epochen = new Set(EPOCHEN.map(e => e.id));
@@ -15,6 +17,9 @@ export function pruefeDaten({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }) {
   for (const s of STAEDTE) {
     if (!s.belege?.some(b => b.startsWith('https://'))) fehler.push(`Stadt ${s.id}: kein https-Beleg`);
     for (const e of s.epochen) if (!epochen.has(e)) fehler.push(`Stadt ${s.id}: unbekannte Epoche ${e}`);
+    for (const m of s.merkmale ?? []) if (!merkmale.has(m)) fehler.push(`Stadt ${s.id}: unbekanntes Merkmal ${m}`);
+    for (const l of [...(s.lage?.lagebedingt ?? []), ...(s.lage?.funktional ?? [])])
+      if (!LAGEFAKTOR_IDS.includes(l)) fehler.push(`Stadt ${s.id}: unbekannter Lagefaktor ${l}`);
   }
 
   for (const a of AUFGABEN) {

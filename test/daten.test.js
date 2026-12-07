@@ -70,3 +70,10 @@ test('Epoche verweist auf unbekanntes Merkmal', () => {
   const d = basis(); d.EPOCHEN[2].merkmale = ['m7'];
   assert.ok(pruefeDaten(d).some(f => f.includes('hochmittelalter') && f.includes('m7')));
 });
+
+test('Stadt verweist auf unbekanntes Merkmal oder unbekannten Lagefaktor', () => {
+  const d = basis(); d.STAEDTE[0].merkmale = ['m8'];
+  assert.ok(pruefeDaten(d).some(f => f.includes('s1') && f.includes('m8')));
+  const e = basis(); e.STAEDTE[0].lage = { lagebedingt: ['sumpf'], funktional: [] };
+  assert.ok(pruefeDaten(e).some(f => f.includes('s1') && f.includes('sumpf')));
+});
