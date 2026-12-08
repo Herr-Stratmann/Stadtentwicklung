@@ -79,6 +79,14 @@ section, #beispiel { scroll-margin-top: 72px; }
 /* Steckbrief */
 .schema { border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; max-width: 420px; }
 .schema svg { display: block; width: 100%; height: auto; }
+.modellrahmen { margin: 8px 0; }
+.buehne3d { position: relative; height: 380px; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; touch-action: none; background: #dfe6d5; }
+.buehne3d canvas { display: block; width: 100%; height: 100%; }
+.etikett3d { position: absolute; transform: translate(-50%, -100%); background: #fffe; border: 1px solid #0002; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: 600; pointer-events: none; white-space: nowrap; }
+.etikett3d.rot { color: #a3321e; }
+.modell-steuerung { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 6px; font-size: 14px; }
+.modell-steuerung input[type=range] { width: 140px; vertical-align: middle; }
+@media print { .buehne3d { height: 300px; } .modell-steuerung { display: none; } }
 .merkmalliste { padding-left: 1.1em; margin: 6px 0; }
 .merkmalliste li { margin: 3px 0; }
 .etikett { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: #fdf0c4; color: #6b5200; margin-left: 4px; white-space: nowrap; }

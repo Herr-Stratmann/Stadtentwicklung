@@ -1,6 +1,8 @@
 // Modul 1: Epochen-Filter, Europakarte mit Beispielstädten, Steckbrief und Vergleich Schwarzplan/Luftbild.
 import { zeigeKarte } from './karte.js';
 import { esc, $, ausschnittUm, beleg, statusText } from './dom.js';
+import { erstelleModellAnsicht, webglMoeglich } from './modell3d.js';
+import { MODELLE } from './modelle/epochen3d.js';
 
 const EUROPA = { zentrum: [10, 50], zoom: { start: 4, min: 3, max: 7 }, grenzen: [[-15, 33], [35, 63]] };
 
@@ -11,6 +13,43 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
   let europa = null;
   let marker = [];
   let vergleich = [];
+  // 3D-Modell: ein dauerhaftes Fenster, das bei jedem Neuzeichnen des Steckbriefs wieder eingehängt wird.
+  let modus = webglMoeglich() ? '3d' : 'schema';
+  let ansicht3d = null;
+  let sichtbar = false;
+  const rahmen3d = document.createElement('div');
+  rahmen3d.className = 'modellrahmen';
+  rahmen3d.innerHTML = `
+    <div class="buehne3d" aria-label="3D-Modell, mit Finger oder Maus drehbar"></div>
+    <div class="modell-steuerung">
+      <label>Draufsicht <input type="range" class="kippen" min="0" max="100" value="0" aria-label="Blickwinkel"> Schrägansicht</label>
+      <button class="chip etiketten-knopf" aria-pressed="true">Beschriftung</button>
+      <button class="chip zurueck-knopf">Ansicht zurücksetzen</button>
+    </div>`;
+  const kipper = rahmen3d.querySelector('.kippen');
+  kipper.addEventListener('input', () => ansicht3d?.kippe(+kipper.value));
+  rahmen3d.querySelector('.etiketten-knopf').addEventListener('click', ev => {
+    const an = ev.currentTarget.getAttribute('aria-pressed') !== 'true';
+    ev.currentTarget.setAttribute('aria-pressed', String(an));
+    ansicht3d?.etiketten(an);
+  });
+  rahmen3d.querySelector('.zurueck-knopf').addEventListener('click', () => { kipper.value = 0; ansicht3d?.kippe(0); });
+
+  function zeige3d() {
+    const platz = $('modell-platz');
+    if (!platz) return;
+    if (modus !== '3d' || !sichtbar) return;
+    platz.replaceChildren(rahmen3d);
+    try {
+      if (!ansicht3d) { ansicht3d = erstelleModellAnsicht(rahmen3d.querySelector('.buehne3d')); ansicht3d.kippe(+kipper.value); }
+      ansicht3d.zeige(MODELLE[epoche]());
+    } catch (fehler) {
+      console.warn('3D-Modell nicht verfügbar', fehler);
+      ansicht3d = null;
+      modus = 'schema';
+      zeichneSteckbrief();
+    }
+  }
 
   const staedteDerEpoche = () => STAEDTE.filter(s => s.epochen.includes(epoche));
 
@@ -26,18 +65,23 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
       <h3>${esc(e.name)}</h3>
       <p class="leise">${esc(e.zeitraum)}</p>
       <p>${esc(e.kurz)}</p>
-      <div class="schema" aria-label="Grundriss-Schema ${esc(e.name)} (eigene Zeichnung)">${e.schemaSvg}</div>
-      <p class="leise">Schema: eigene, stark vereinfachte Zeichnung</p>
+      ${webglMoeglich() ? `<div class="chips" role="group" aria-label="Darstellung">
+        <button class="chip" data-modus="3d" aria-pressed="${modus === '3d'}">3D-Modell</button>
+        <button class="chip" data-modus="schema" aria-pressed="${modus === 'schema'}">Grundriss-Schema</button></div>` : ''}
+      <div id="modell-platz">${modus === 'schema' ? `<div class="schema" aria-label="Grundriss-Schema ${esc(e.name)} (eigene Zeichnung)">${e.schemaSvg}</div>` : ''}</div>
+      <p class="leise">${modus === '3d' ? 'Modell: eigene, stark vereinfachte Rekonstruktion eines typischen Grundrisses, keine reale Stadt. Drehen mit einem Finger, verschieben mit zwei Fingern, zoomen mit Spreizen.' : 'Schema: eigene, stark vereinfachte Zeichnung'}</p>
       <h3>Typische Merkmale im Grundriss</h3>
       <ul class="merkmalliste">${e.merkmale.map(id => `<li>${esc(merkmal[id].text)}${merkmal[id].ergaenzt ? '<span class="etikett">nicht aus Diercke</span>' : ''}</li>`).join('')}</ul>
       <p class="leise">Beleg: ${esc(e.quelle)}</p>
-      <div class="auftrag"><strong>Auftrag:</strong> Wähle eine Stadt dieser Epoche (Karte oder Liste). Vergleiche Schwarzplan und Luftbild mit dem Schema. Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.</div>
+      <div class="auftrag"><strong>Auftrag:</strong> Wähle eine Stadt dieser Epoche (Karte oder Liste). Vergleiche Schwarzplan und Luftbild mit dem Modell. Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.</div>
       <div class="chips" role="group" aria-label="Städte dieser Epoche">${staedte.map(s =>
         `<button class="chip" data-stadt="${esc(s.id)}" aria-pressed="${s.id === stadtId}">${esc(s.name)}</button>`).join('')}</div>`;
+    zeige3d();
   }
 
   function setzeMarker() {
     marker.forEach(m => m.remove());
+    if (!europa) { marker = []; return; }
     marker = staedteDerEpoche().map(s => {
       const el = document.createElement('button');
       el.className = 'marker' + (s.id === stadtId ? ' gewaehlt' : '');
@@ -96,6 +140,8 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     if (b) waehleEpoche(b.dataset.epoche);
   });
   $('steckbrief').addEventListener('click', ev => {
+    const m = ev.target.closest('[data-modus]');
+    if (m) { modus = m.dataset.modus; zeichneSteckbrief(); return; }
     const b = ev.target.closest('[data-stadt]');
     if (b) waehleStadt(b.dataset.stadt);
   });
@@ -109,12 +155,17 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
 
   return {
     zeige() {
-      if (europa) return;
+      sichtbar = true;
+      zeige3d();
+      if (europa || typeof maplibregl === 'undefined') return;
       europa = zeigeKarte($('europakarte'), EUROPA, 'karte', { land: 'DE', onStatus: st => { $('europakarte-status').textContent = st.zustand === 'bereit' ? 'Tippe auf einen Punkt, um die Stadt zu öffnen.' : statusText(st); } });
       setzeMarker();
       zeichneBeispiel();
     },
     verberge() {
+      sichtbar = false;
+      ansicht3d?.zerstoere();
+      ansicht3d = null;
       marker.forEach(m => m.remove());
       marker = [];
       europa?.zerstoere();

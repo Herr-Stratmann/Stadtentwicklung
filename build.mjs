@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 
 const schluessel = existsSync('local/schluessel.js') ? 'local/schluessel.js' : 'js/config.js';
 const ergebnis = await build({
-  entryPoints: ['js/app.js'], bundle: true, format: 'iife', target: ['safari15'], write: false, minify: false,
+  entryPoints: ['js/app.js'], bundle: true, format: 'iife', target: ['safari15'], write: false, minify: true, legalComments: 'eof',
   plugins: [{ name: 'schluessel', setup(b) { b.onResolve({ filter: /config\.js$/ }, () => ({ path: new URL(schluessel, import.meta.url).pathname })); } }]
 });
 const js = ergebnis.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
