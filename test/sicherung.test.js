@@ -39,3 +39,28 @@ test('Lagetypen: Stadt, gewählte Faktoren und eigene Begründung', () => {
   assert.match(t, /Freiburg: Furt \(Flussübergang\), Kreuzung von Handelswegen/);
   assert.match(t, /Fluss und Straße\./);
 });
+
+import { baueEntwicklungstext } from '../js/sicherung.js';
+import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
+import { AUSSCHNITTE } from '../daten/zeitreise.js';
+import { DETEKTIV_AUFGABEN, alsQuizAufgaben } from '../daten/detektiv.js';
+
+test('Entwicklung: Notizen je Halt, Zeitreise und Leitbild-Vergleich; leere fehlen', () => {
+  const daten = { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE };
+  const t = baueEntwicklungstext({ notizen: { festung: 'Mauer bremst', roemer: '  ', leitbilder: 'Kritik führt zu neuem Leitbild' }, zeitreise: { westen: 'Dörfer zusammengewachsen' } }, null, daten);
+  assert.match(t, /Preußische Festungsstadt 1850[\s\S]*Mauer bremst/);
+  assert.doesNotMatch(t, /Römerstadt Colonia/);
+  assert.match(t, /Kölner Westen[\s\S]*Dörfer zusammengewachsen/);
+  assert.match(t, /Kritik führt zu neuem Leitbild/);
+});
+
+test('Entwicklung: Detektiv-Ergebnisse mit Ort, Leitbild und Bewertung', () => {
+  let z = neuerQuizZustand(alsQuizAufgaben(DETEKTIV_AUFGABEN));
+  z = antworte(z, 'chorweiler', { epochen: ['urbanitaet_dichte'], merkmale: ['lb_hochhaus', 'lb_grosswohnsiedlung'], hilfen: ['luftbild'] });
+  const t = baueEntwicklungstext({ notizen: {}, zeitreise: {} }, z, { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE });
+  assert.match(t, /Köln-Chorweiler[\s\S]*Urbanität durch Dichte[\s\S]*richtig/);
+});
+
+test('Entwicklung: ohne Einträge ein leerer Text', () => {
+  assert.equal(baueEntwicklungstext({ notizen: {}, zeitreise: {} }, null, { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE }), '');
+});

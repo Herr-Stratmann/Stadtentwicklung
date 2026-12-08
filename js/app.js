@@ -36,7 +36,7 @@ function start() {
     epochen: erstelleEpochenModul(daten),
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
-    ergebnisse: erstelleSicherungsModul(daten, speicher),
+    ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen

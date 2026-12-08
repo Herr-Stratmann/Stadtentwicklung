@@ -1,9 +1,12 @@
 // Ergebnisse anzeigen, kopieren, drucken.
-import { baueSicherungstext, baueLagetext } from './sicherung.js';
+import { baueSicherungstext, baueLagetext, baueEntwicklungstext } from './sicherung.js';
 import { $ } from './dom.js';
 
-export function erstelleSicherungsModul({ EPOCHEN, MERKMALE, STAEDTE, LAGEFAKTOREN }, speicher) {
-  const text = () => [baueSicherungstext(speicher.quiz, EPOCHEN, MERKMALE, STAEDTE), baueLagetext(speicher.lage, STAEDTE, LAGEFAKTOREN)].filter(Boolean).join('\n\n');
+export function erstelleSicherungsModul({ EPOCHEN, MERKMALE, STAEDTE, LAGEFAKTOREN, ENTWICKLUNG }, speicher) {
+  const entstehung = () => [baueSicherungstext(speicher.quiz, EPOCHEN, MERKMALE, STAEDTE), baueLagetext(speicher.lage, STAEDTE, LAGEFAKTOREN)].filter(Boolean).join('\n\n');
+  const entwicklung = () => ENTWICKLUNG ? baueEntwicklungstext(speicher.entwicklung, speicher.detektiv, ENTWICKLUNG) : '';
+  // Der aktuelle Reiter steht zuerst
+  const text = () => (document.body.classList.contains('reiter-entwicklung') ? [entwicklung(), entstehung()] : [entstehung(), entwicklung()]).filter(Boolean).join('\n\n――――――――――\n\n');
 
   $('knopf-kopieren').addEventListener('click', async () => {
     const t = text();
