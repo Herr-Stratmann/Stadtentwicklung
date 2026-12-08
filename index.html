@@ -35,15 +35,23 @@
   <section id="epochen">
     <div class="einleitung">
       <h2>Epochen der Stadtentstehung</h2>
-      <p>Wähle eine Epoche. Die Karte zeigt Beispielstädte dieser Epoche, der Steckbrief ihre typischen Merkmale. Tippe auf eine Stadt, um ihren Kern im Schwarzplan und im Luftbild zu vergleichen.</p>
+      <p>Wähle eine Epoche. Das 3D-Modell zeigt einen typischen Grundriss dieser Epoche, der Steckbrief seine Merkmale. Wähle dann eine Beispielstadt und vergleiche ihren Kern im Schwarzplan und im Luftbild mit dem Modell.</p>
     </div>
     <div class="chips" id="epochen-filter" role="group" aria-label="Epoche wählen"></div>
-    <div class="zwei">
-      <div>
-        <div id="europakarte" class="karte-gross"></div>
-        <p class="kartenstatus" id="europakarte-status"></p>
+    <div class="zwei epochen-zwei">
+      <div class="klebt epochen-modell">
+        <div id="modell-kopf"></div>
+        <div id="modell-platz"></div>
+        <p class="leise" id="modell-hinweis"></p>
       </div>
-      <article class="tafel" id="steckbrief"></article>
+      <div>
+        <article class="tafel" id="steckbrief"></article>
+        <div class="tafel kartenkasten">
+          <h3>Beispielstädte auf der Karte</h3>
+          <div id="europakarte" class="karte-klein"></div>
+          <p class="kartenstatus" id="europakarte-status"></p>
+        </div>
+      </div>
     </div>
     <div class="tafel" id="beispiel" style="margin-top:16px" hidden></div>
   </section>

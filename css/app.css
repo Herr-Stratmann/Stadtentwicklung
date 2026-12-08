@@ -170,3 +170,15 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .zr-hinweis { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: 80%; margin: 0; padding: 10px 14px; background: #fffdf8; border: 2px solid var(--schlecht); border-radius: 8px; color: var(--schlecht); font-weight: 600; text-align: center; z-index: 5; }
 .zr-hinweis[hidden] { display: none; }
 .koeln-links.mit-film .buehne-koeln { height: min(50vh, 460px); }
+/* Epochen: 3D-Modell im Mittelpunkt, Steckbrief und kleine Karte rechts */
+@media (min-width: 900px) { .epochen-zwei { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.epochen-modell .buehne3d { height: min(58vh, 560px); }
+.modell-kopf-zeile { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; }
+.epochen-modell .schema { max-width: none; }
+.epochen-modell .modellrahmen { margin: 0; }
+.modell-titel { margin: 0 0 6px; }
+.epochen-modell .chips { margin-bottom: 6px; }
+.kartenkasten { margin-top: 16px; }
+.kartenkasten h3 { margin: 0 0 8px; }
+.karte-klein { height: 300px; border-radius: 8px; overflow: hidden; }
+@media (max-width: 899px) { .epochen-modell .buehne3d { height: 52vh; } }

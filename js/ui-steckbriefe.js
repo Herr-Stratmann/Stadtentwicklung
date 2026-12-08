@@ -1,4 +1,4 @@
-// Modul 1: Epochen-Filter, Europakarte mit Beispielstädten, Steckbrief und Vergleich Schwarzplan/Luftbild.
+// Modul 1: Epochen-Filter, 3D-Modell (im Mittelpunkt), Steckbrief, Karte der Beispielstädte und Vergleich Schwarzplan/Luftbild.
 import { zeigeKarte } from './karte.js';
 import { esc, $, ausschnittUm, beleg, statusText } from './dom.js';
 import { erstelleModellAnsicht, webglMoeglich } from './modell3d.js';
@@ -66,30 +66,32 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     const f = aktuelleForm();
     const staedte = staedteDerEpoche();
     const merkmalIds = f ? f.merkmale : e.merkmale;
+    $('modell-kopf').innerHTML = `
+      <h3 class="modell-titel">Typischer Grundriss: ${esc(e.name)}${f ? ` – ${esc(f.name)}` : ''}</h3>
+      <div class="modell-kopf-zeile">
+      ${e.formen ? `<div class="chips" role="group" aria-label="Formen der Stadtgründung in dieser Epoche">${e.formen.map(x =>
+        `<button class="chip" data-form="${esc(x.id)}" aria-pressed="${x.id === form}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+      ${webglMoeglich() ? `<div class="chips" role="group" aria-label="Darstellung">
+        <button class="chip" data-modus="3d" aria-pressed="${modus === '3d'}">3D-Modell</button>
+        <button class="chip" data-modus="schema" aria-pressed="${modus === 'schema'}">Grundriss-Schema</button></div>` : ''}
+      </div>`;
+    if (modus === 'schema') $('modell-platz').innerHTML = `<div class="schema" aria-label="Grundriss-Schema ${esc(f ? f.name : e.name)} (eigene Zeichnung)">${f ? f.schemaSvg : e.schemaSvg}</div>`;
+    $('modell-hinweis').textContent = modus === '3d' ? 'Modell: eigene, stark vereinfachte Rekonstruktion eines typischen Grundrisses, keine reale Stadt. Drehen mit einem Finger, verschieben mit zwei Fingern, zoomen mit Spreizen.' : 'Schema: eigene, stark vereinfachte Zeichnung';
     $('steckbrief').innerHTML = `
       <h3>${esc(e.name)}</h3>
       <p class="leise">${esc(e.zeitraum)}</p>
       <p>${esc(e.kurz)}</p>
-      ${e.formen ? `<div class="formwahl">
-        <div class="chips" role="group" aria-label="Formen der Stadtgründung in dieser Epoche">${e.formen.map(x =>
-          `<button class="chip" data-form="${esc(x.id)}" aria-pressed="${x.id === form}">${esc(x.name)}</button>`).join('')}</div>
-        <p><strong>${esc(f.name)}</strong> <span class="leise">· Beispiel: ${esc(f.beispiel)}</span><br>${esc(f.text)}</p>
-      </div>` : ''}
-      ${webglMoeglich() ? `<div class="chips" role="group" aria-label="Darstellung">
-        <button class="chip" data-modus="3d" aria-pressed="${modus === '3d'}">3D-Modell</button>
-        <button class="chip" data-modus="schema" aria-pressed="${modus === 'schema'}">Grundriss-Schema</button></div>` : ''}
-      <div id="modell-platz">${modus === 'schema' ? `<div class="schema" aria-label="Grundriss-Schema ${esc(f ? f.name : e.name)} (eigene Zeichnung)">${f ? f.schemaSvg : e.schemaSvg}</div>` : ''}</div>
-      <p class="leise">${modus === '3d' ? 'Modell: eigene, stark vereinfachte Rekonstruktion eines typischen Grundrisses, keine reale Stadt. Drehen mit einem Finger, verschieben mit zwei Fingern, zoomen mit Spreizen.' : 'Schema: eigene, stark vereinfachte Zeichnung'}</p>
+      ${f ? `<div class="formwahl"><p><strong>${esc(f.name)}</strong> <span class="leise">· Beispiel: ${esc(f.beispiel)}</span><br>${esc(f.text)}</p></div>` : ''}
       <h3>Typische Merkmale im Grundriss${f ? ` – ${esc(f.name)}` : ''}</h3>
       <ul class="merkmalliste">${merkmalIds.map(id => `<li>${esc(merkmal[id].text)}${merkmal[id].ergaenzt ? '<span class="etikett">nicht aus Diercke</span>' : ''}</li>`).join('')}</ul>
       <p class="leise">Beleg: ${esc(e.quelle)}</p>
       <div class="auftrag auftrag-schritte">
         <strong>Auftrag</strong>
         <ol>
-          <li><span class="schritt-titel">Wähle eine Beispielstadt ${f ? 'dieser Form' : 'dieser Epoche'}:</span> Tippe auf einen Namen (oder auf einen Punkt in der Europakarte).
+          <li><span class="schritt-titel">Wähle eine Beispielstadt ${f ? 'dieser Form' : 'dieser Epoche'}:</span> Tippe auf einen Namen (oder auf einen Punkt in der Karte unten).
             <div class="chips stadtwahl" role="group" aria-label="Beispielstädte">${staedte.map(s =>
               `<button class="chip stadt-knopf" data-stadt="${esc(s.id)}" aria-pressed="${s.id === stadtId}">${esc(s.name)} ›</button>`).join('')}</div></li>
-          <li>${stadtId ? 'Weiter unten siehst du' : 'Weiter unten erscheinen dann'} Schwarzplan und Luftbild der Stadt. Vergleiche sie mit dem ${modus === '3d' ? 'Modell' : 'Schema'} oben.</li>
+          <li>${stadtId ? 'Weiter unten siehst du' : 'Weiter unten erscheinen dann'} Schwarzplan und Luftbild der Stadt. Vergleiche sie mit dem ${modus === '3d' ? '3D-Modell' : 'Schema'}.</li>
           <li>Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.</li>
           ${e.formen ? '<li>Sieh dir danach auch die anderen Formen an: Was haben sie gemeinsam, worin unterscheiden sie sich?</li>' : ''}
         </ol>
@@ -160,7 +162,7 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     const b = ev.target.closest('[data-epoche]');
     if (b) waehleEpoche(b.dataset.epoche);
   });
-  $('steckbrief').addEventListener('click', ev => {
+  function klickModellOderSteckbrief(ev) {
     const m = ev.target.closest('[data-modus]');
     if (m) { modus = m.dataset.modus; zeichneSteckbrief(); return; }
     const fo = ev.target.closest('[data-form]');
@@ -174,7 +176,9 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     }
     const b = ev.target.closest('[data-stadt]');
     if (b) waehleStadt(b.dataset.stadt);
-  });
+  }
+  $('steckbrief').addEventListener('click', klickModellOderSteckbrief);
+  $('modell-kopf').addEventListener('click', klickModellOderSteckbrief);
   $('europakarte').addEventListener('click', ev => {
     const b = ev.target.closest('[data-stadt]');
     if (b) waehleStadt(b.dataset.stadt);
