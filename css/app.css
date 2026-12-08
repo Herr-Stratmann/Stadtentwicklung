@@ -185,3 +185,21 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .kartenkasten h3 { margin: 0 0 8px; }
 .karte-klein { height: 300px; border-radius: 8px; overflow: hidden; }
 @media (max-width: 899px) { .epochen-modell .buehne3d { height: 52vh; } }
+/* Gentrifizierung */
+.gv-zeit { margin-bottom: 12px; }
+.gv-zeit .zeile { align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.gv-regler input { width: min(320px, 50vw); vertical-align: middle; }
+.buehne-viertel { height: min(58vh, 540px); }
+.pfad { font-size: 15px; margin-bottom: 6px; min-height: 1.6em; }
+.pfad-knopf { min-height: 0; padding: 2px 8px; }
+.legende { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.legende-eintrag { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+.legende-punkt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #0003; vertical-align: middle; margin-right: 3px; }
+.mietskala { display: inline-block; width: 90px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #fef0d9, #b30000); vertical-align: middle; }
+.m9-kasten { background: #f6f1f5; border-left: 4px solid var(--tief2); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+.m9-kasten dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; font-size: 14px; }
+.m9-kasten dt { font-weight: 600; }
+.m9-kasten dd { margin: 0; }
+.schalter { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.schalter input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
+.aufriss svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; }

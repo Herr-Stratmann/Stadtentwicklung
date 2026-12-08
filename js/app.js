@@ -20,6 +20,7 @@ import { erstelleDetektivModul } from './ui-detektiv.js';
 import { DETEKTIV_AUFGABEN } from '../daten/detektiv.js';
 import { AUSSCHNITTE } from '../daten/zeitreise.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
+import { erstelleViertelModul } from './ui-viertel.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
@@ -39,7 +40,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
-    viertel: platzhalter(), kurven: platzhalter(), ld: platzhalter(), wirklichkeit: platzhalter(),
+    viertel: erstelleViertelModul(speicher), kurven: platzhalter(), ld: platzhalter(), wirklichkeit: platzhalter(),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen
