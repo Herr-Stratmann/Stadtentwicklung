@@ -16,12 +16,13 @@ import { routeAusHash } from './reiter.js';
 import { erstelleKoelnModul } from './ui-koeln.js';
 import { erstelleZeitreiseModul } from './ui-zeitreise.js';
 import { erstelleLeitbildModul } from './ui-leitbilder.js';
+import { erstelleDetektivModul } from './ui-detektiv.js';
+import { DETEKTIV_AUFGABEN } from '../daten/detektiv.js';
 import { AUSSCHNITTE } from '../daten/zeitreise.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
-const platzhalter = () => ({ zeige() {}, verberge() {} });
 
 function start() {
   if (typeof maplibregl === 'undefined') {
@@ -36,7 +37,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul(daten, speicher),
-    koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: platzhalter()
+    koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen
   const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise']);
@@ -61,6 +62,7 @@ function start() {
     $(name).hidden = false;
     document.querySelectorAll('.module [data-modul]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modul === name)));
     aktiv = name;
+    try { module[name].vorbereite?.(); } catch (fehler) { console.error(fehler); }
     if (typeof maplibregl !== 'undefined' || ohneKarte.has(name)) {
       try { module[name].zeige(); } catch (fehler) { console.error(fehler); }
     }
