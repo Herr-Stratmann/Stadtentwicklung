@@ -4,6 +4,7 @@ import { MERKMALE, LAGEFAKTOREN } from '../daten/merkmale.js';
 import { STAEDTE } from '../daten/staedte.js';
 import { AUFGABEN } from '../daten/aufgaben.js';
 import { GLOSSAR } from '../daten/glossar.js';
+import { filtereGlossar, ordneGlossar } from './glossar.js';
 import { ESRI_KEY } from './config.js';
 import { setzeEsriKey } from './karte.js';
 import { neuerQuizZustand } from './quiz.js';
@@ -87,8 +88,15 @@ function start() {
   });
   window.addEventListener('hashchange', () => zeigeModul(location.hash.slice(1)));
 
-  $('glossar-liste').innerHTML = GLOSSAR.map(([b, d]) => `<dt>${esc(b)}</dt><dd>${esc(d)}</dd>`).join('');
-  $('knopf-glossar').addEventListener('click', () => $('glossar').showModal());
+  // Fachbegriffe: Abschnitt des aktuellen Reiters zuerst, Suche über Begriff und Erklärung
+  const zeigeGlossar = () => {
+    const teile = ordneGlossar(filtereGlossar(GLOSSAR, $('glossar-suche').value), reiter);
+    $('glossar-liste').innerHTML = teile.length
+      ? teile.map(([b, liste]) => `<h3 class="glossar-bereich">${esc(b.name)}</h3><dl>${liste.map(e => `<dt>${esc(e.begriff)}</dt><dd>${esc(e.text)}</dd>`).join('')}</dl>`).join('')
+      : '<p class="leise">Kein Begriff gefunden.</p>';
+  };
+  $('glossar-suche').addEventListener('input', zeigeGlossar);
+  $('knopf-glossar').addEventListener('click', () => { $('glossar-suche').value = ''; zeigeGlossar(); $('glossar').showModal(); });
   $('glossar-zu').addEventListener('click', () => $('glossar').close());
   document.querySelector('.reiter').addEventListener('click', ev => {
     const b = ev.target.closest('[data-reiter]');

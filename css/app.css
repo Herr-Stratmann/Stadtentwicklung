@@ -252,3 +252,7 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .gv-modell .chips { margin: 4px 0; gap: 4px; }
 .gruppen-chip { min-height: 34px; padding: 3px 10px; font-size: 14px; }
 .gv-modell p { margin: 2px 0 0; font-size: 13.5px; }
+.glossar-suche { display: block; margin-bottom: 10px; }
+.glossar-suche input { width: 100%; max-width: 420px; font-size: 16px; padding: 8px 10px; border: 1px solid var(--linie); border-radius: 8px; margin-top: 4px; }
+.glossar-bereich { margin: 16px 0 6px; font-size: 17px; color: var(--tief); border-bottom: 1px solid var(--linie); padding-bottom: 3px; }
+.glossar-bereich:first-child { margin-top: 4px; }
