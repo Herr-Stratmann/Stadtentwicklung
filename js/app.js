@@ -13,6 +13,8 @@ import { erstelleQuizModul } from './ui-quiz.js';
 import { erstelleSicherungsModul } from './ui-sicherung.js';
 import { esc, $ } from './dom.js';
 import { routeAusHash } from './reiter.js';
+import { erstelleKoelnModul } from './ui-koeln.js';
+import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
@@ -31,7 +33,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul(daten, speicher),
-    koeln: platzhalter(), leitbilder: platzhalter(), zeitreise: platzhalter(), detektiv: platzhalter()
+    koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: platzhalter(), zeitreise: platzhalter(), detektiv: platzhalter()
   };
   // Module, die auch ohne Kartenbibliothek laufen
   const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise']);

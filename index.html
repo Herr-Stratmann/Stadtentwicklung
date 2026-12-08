@@ -95,7 +95,29 @@
     </div>
     <pre class="tafel" id="sicherung-text" style="white-space:pre-wrap;font:inherit;margin-top:12px"></pre>
   </section>
-  <section id="koeln" hidden><div class="einleitung"><h2>Köln im Wandel</h2><p>Folgt.</p></div></section>
+  <section id="koeln" hidden>
+    <div class="einleitung">
+      <h2>Köln im Wandel</h2>
+      <p>Ein stark vereinfachtes, eigenes Modell der Kölner Innenstadt (nicht maßstabsgenau, Höhen überhöht). Wähle einen Zeitpunkt auf der Zeitleiste oder starte den Film. Beim Wechsel sinkt ein, was verschwindet, und Neues wächst hoch.</p>
+    </div>
+    <div class="zeitleiste" id="koeln-zeitleiste" role="group" aria-label="Zeitpunkt wählen"></div>
+    <div class="zeile koeln-steuerung">
+      <button class="primaer" id="koeln-film">▶ Film starten</button>
+      <button class="chip" data-ebene="leitbild" aria-pressed="false">Leitbild hervorheben</button>
+      <button class="chip" data-ebene="prozess" aria-pressed="true">Prozesse</button>
+      <button class="chip" data-ebene="bauten" aria-pressed="true">Gebäude</button>
+      <button class="chip" data-ebene="etiketten" aria-pressed="true">Beschriftung</button>
+      <label class="leise">Draufsicht <input type="range" id="koeln-kippen" min="0" max="100" value="45" aria-label="Blickwinkel"> Schräg</label>
+      <button class="chip" id="koeln-zurueck">Ansicht zurücksetzen</button>
+    </div>
+    <div class="zwei koeln-zwei">
+      <div class="koeln-links">
+        <div class="buehne3d buehne-koeln" id="koeln-buehne" aria-label="3D-Modell Köln, mit Finger oder Maus drehbar"></div>
+        <div class="filmkarte" id="koeln-filmkarte" hidden></div>
+      </div>
+      <article class="tafel" id="koeln-steckbrief"></article>
+    </div>
+  </section>
   <section id="leitbilder" hidden><div class="einleitung"><h2>Städtebauliche Leitbilder</h2><p>Folgt.</p></div></section>
   <section id="zeitreise" hidden><div class="einleitung"><h2>Zeitreise</h2><p>Folgt.</p></div></section>
   <section id="detektiv" hidden><div class="einleitung"><h2>Leitbild-Detektiv</h2><p>Folgt.</p></div></section>

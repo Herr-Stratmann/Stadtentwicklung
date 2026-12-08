@@ -132,17 +132,20 @@ const ELEMENTE_ROH = [
   { id: 'rhein', art: 'wasser', von: -100, bis: IMMER, flaechen: [{ form: 'polygon', punkte: RHEIN, farbe: F.wasser }], etiketten: [E('Rhein', 56, 1, -80)] },
   { id: 'rheininsel', art: 'wasser', von: -100, bis: 950, flaechen: [{ form: 'polygon', punkte: [[29.5, -36], [33, -36], [33, 18], [29.5, 18]], farbe: F.wasser }, { form: 'polygon', punkte: [[33, -36], [40, -36], [44.5, -5], [47, 12], [33, 18]], farbe: F.sand }], etiketten: [E('Rheininsel mit Hafen', 38, 1, -14, false, [310])] },
   { id: 'umland', art: 'gruen', von: -100, bis: 1881, flaechen: [{ form: 'polygon', punkte: NEUSTADT, farbe: F.feld }] },
+  { id: 'boden_roem', art: 'gruen', von: 50, bis: 450, flaechen: [{ form: 'polygon', punkte: ROEM_POLY, farbe: '#e4dccb' }] },
+  { id: 'boden_altstadt', art: 'gruen', von: 950, bis: IMMER, flaechen: [{ form: 'polygon', punkte: STADT_1180, farbe: '#e4dccb' }] },
+  { id: 'boden_neustadt', art: 'gruen', von: 1881, bis: IMMER, flaechen: [{ form: 'polygon', punkte: NEUSTADT, farbe: '#dcd6c6' }] },
   { id: 'rayon', art: 'gruen', von: 1815, bis: 1881, flaechen: [{ form: 'polygon', punkte: NEUSTADT, farbe: '#dfe3c4' }], etiketten: [E('freies Schussfeld (Rayon)', -48, 1, 30, true, [1850])] },
 
   // Römerzeit
-  { id: 'roemermauer', art: 'mauer', von: 50, bis: 1106, mauern: [{ punkte: ROEM_POLY, hoehe: 2.2, dicke: 0.8, tore: [[23, -26], [23, 15], [-18, 0]], tuerme: true }], etiketten: [E('Römermauer', -18, 4, -26, false, [310])] },
+  { id: 'roemermauer', art: 'mauer', von: 50, bis: 1106, mauern: [{ punkte: ROEM_POLY, hoehe: 2.2, dicke: 0.8, tore: [[23, -26], [23, 15], [-18, 0]], tuerme: true, turmGroesse: 1.3, torLuecke: 1.6 }], etiketten: [E('Römermauer', -18, 4, -26, false, [310])] },
   { id: 'roem_strassen', art: 'strasse', von: 50, bis: 450, wege: [
     linie([[23, -26], [23, 15]], 1.6, F.weg, { name: 'cardo' }), linie([[-18, 0], [29, 0]], 1.6, F.weg),
     ...[-10, -2, 6, 14].map(x => linie([[x, -26], [x, 15]], 0.9, F.weg)), ...[-18, -10, 8].map(z => linie([[-18, z], [29, z]], 0.9, F.weg))
-  ], etiketten: [E('cardo (heute Hohe Straße)', 23, 2, 9, true, [310]), E('decumanus (heute Schildergasse)', -6, 2, 0, true, [310])] },
+  ], etiketten: [E('cardo (heute Hohe Straße)', 23, 2, 9, true, [310]), E('decumanus (heute Schildergasse)', -10, 2, 0, true, [310])] },
   { id: 'roem_haeuser', art: 'bebauung', von: 50, bis: 450, haeuser: () => fuelle(ROEM_POLY, { saat: 11, raster: 2.0, versatz: 0.2, breit: [1.3, 1.7], tief: [1.3, 1.7], hoch: [0.8, 1.4], wand: F.roem, dachfarbe: F.roemdach, dach: 'giebel', anteil: [0, 0.92], ausser: [[[5, -6], [17, -6], [17, 6], [5, 6]]] }) },
-  { id: 'praetorium', art: 'wahrzeichen', von: 50, bis: 450, sperr: [[24, -12], [28.5, -12], [28.5, -4], [24, -4]], koerper: [box(26.2, 1.2, -8, 4, 2.4, 7, '#e2d2b6')], etiketten: [E('Praetorium (Statthalterpalast)', 26, 3, -8, false, [310])] },
-  { id: 'forum', art: 'wahrzeichen', von: 50, bis: 450, flaechen: [{ form: 'rect', x0: 5, x1: 17, z0: -6, z1: 6, farbe: F.platz }], koerper: [box(11, 1.6, -3, 4, 3.2, 2.4, '#ece3d0')], etiketten: [E('Forum', 11, 3, 2, true, [310])] },
+  { id: 'praetorium', art: 'wahrzeichen', von: 50, bis: 450, sperr: [[24, -12], [28.5, -12], [28.5, -4], [24, -4]], koerper: [box(26.2, 1.2, -8, 4, 2.4, 7, '#e2d2b6')], etiketten: [E('Praetorium (Statthalterpalast)', 26, 3, -14, false, [310])] },
+  { id: 'forum', art: 'wahrzeichen', von: 50, bis: 450, flaechen: [{ form: 'rect', x0: 5, x1: 17, z0: -6, z1: 6, farbe: F.platz }], koerper: [box(11, 1.6, -3, 4, 3.2, 2.4, '#ece3d0')], etiketten: [E('Forum', 11, 3, 7, true, [310])] },
   { id: 'fernstrassen_roem', art: 'strasse', von: 50, bis: 950, wege: [linie([[23, -26], [21, -95]], 1.4, F.weg), linie([[23, 15], [28, 95]], 1.4, F.weg), linie([[-18, 0], [-126, 2]], 1.4, F.weg)], etiketten: [E('Fernstraße nach Bonn', 30, 1, 60, false, [310])] },
 
   // Mittelalter
@@ -153,7 +156,7 @@ const ELEMENTE_ROH = [
     linie([[29, -14], [42, -14]], 1.1, F.strasse), linie([[29, 4], [46, 4]], 1.1, F.strasse)
   ] },
   { id: 'ma_ausfallstrassen', art: 'strasse', von: 950, bis: IMMER, wege: [linie([[25, -66], [21, -95]], 1.6, F.strasse), linie([[28, 77], [32, 95]], 1.6, F.strasse), linie([[-36, -4], [-126, 2]], 1.6, F.strasse), linie([[-19, -50], [-60, -95]], 1.4, F.strasse), linie([[-30, 25], [-110, 70]], 1.4, F.strasse)] },
-  { id: 'altstadt_kern', art: 'bebauung', von: 950, bis: 1945, haeuser: () => fuelle(KERN, { saat: 21, raster: 2.3, versatz: 0.7, breit: [1.3, 1.9], tief: [1.8, 2.6], hoch: [1.6, 2.8], drehung: 0.5, wand: F.putz, dachfarbe: F.ziegel, anteil: [0, 0.82] }), etiketten: [E('enge Gassen der Altstadt', 4, 4, -16, false, [1180])] },
+  { id: 'altstadt_kern', art: 'bebauung', von: 950, bis: 1945, haeuser: () => fuelle(KERN, { saat: 21, raster: 2.3, versatz: 0.7, breit: [1.3, 1.9], tief: [1.8, 2.6], hoch: [1.6, 2.8], drehung: 0.5, wand: F.putz, dachfarbe: F.ziegel, anteil: [0, 0.82] }), etiketten: [E('enge Gassen der Altstadt', -4, 4, 30, false, [1180])] },
   { id: 'ma_vorstaedte', art: 'bebauung', von: 1106, bis: 1945, haeuser: () => fuelle(STADT_1180, { saat: 23, raster: 2.6, versatz: 0.8, breit: [1.4, 2], tief: [1.8, 2.6], hoch: [1.4, 2.4], drehung: 0.6, wand: F.putz, dachfarbe: F.ziegel, anteil: [0, 0.3], ausser: [KERN] }) },
   { id: 'verdichtung_neuzeit', art: 'bebauung', von: 1500, bis: 1945, haeuser: () => fuelle(STADT_1180, { saat: 23, raster: 2.6, versatz: 0.8, breit: [1.4, 2], tief: [1.8, 2.6], hoch: [1.6, 2.8], drehung: 0.6, wand: F.putz, dachfarbe: F.ziegel, anteil: [0.3, 0.75], ausser: [KERN] }) },
   { id: 'mauer_1180', art: 'mauer', von: 1180, bis: 1881, mauern: [{ punkte: [...MAUER_LAND, ...MAUER_RHEIN.slice(1)], hoehe: 2, dicke: 0.9, tore: [], offen: true }], etiketten: [E('Stadtmauer von 1180', -32, 4, 12, true, [1180]), E('mittelalterliche Mauer', -32, 4, 12, false, [1850])] },
@@ -163,7 +166,7 @@ const ELEMENTE_ROH = [
     koerper: [[-9.6, -38], [-27, 0], [-17.5, 45.5], [24, 65.7], [27, 10], [39.5, -10], [36, -50], [17.5, -48]].flatMap(([x, z]) => kirche(x, z)),
     etiketten: [E('romanische Kirchen', -17.5, 8, 45.5, false, [1180]), E('St. Gereon', -9.6, 8, -38, false, [1180])] },
   { id: 'rathaus', art: 'wahrzeichen', von: 1150, bis: IMMER, sperr: [[24, -10], [30, -10], [30, -5], [24, -5]], koerper: [box(27, 1.6, -7.6, 5, 3.2, 3, '#e8dcc4'), box(25, 4, -7.6, 1.4, 8, 1.4, '#e8dcc4')], etiketten: [E('Rathaus (über dem Praetorium)', 27, 6, -7.6, false, [1180])] },
-  { id: 'dom_chor', art: 'wahrzeichen', von: 1248, bis: IMMER, sperr: [[18, -28], [33, -28], [33, -21], [18, -21]], koerper: [box(29, 3.5, -24.3, 7, 7, 5, F.dom), { typ: 'prisma', x: 29, y: 7, z: -24.3, b: 5, h: 3, t: 7, farbe: F.schiefer, winkel: Math.PI / 2 }], etiketten: [E('Dom (Baubeginn 1248)', 29, 10, -24.3, true, [1180]), E('Dom (unvollendet)', 26, 12, -24.3, true, [1850])] },
+  { id: 'dom_chor', art: 'wahrzeichen', von: 1248, bis: IMMER, sperr: [[18, -28], [33, -28], [33, -21], [18, -21]], koerper: [box(29, 3.5, -24.3, 7, 7, 5, F.dom), { typ: 'prisma', x: 29, y: 7, z: -24.3, b: 5, h: 3, t: 7, farbe: F.schiefer, winkel: Math.PI / 2 }], etiketten: [E('Dom (unvollendet)', 26, 12, -24.3, true, [1850])] },
   { id: 'dom_baustelle', art: 'wahrzeichen', von: 1300, bis: 1880, koerper: [box(21, 2.5, -24.3, 3, 5, 3, F.dom), box(20, 7, -22, 0.4, 10, 0.4, '#6b5a44')] },
   { id: 'dom_vollendet', art: 'wahrzeichen', von: 1880, bis: IMMER, koerper: [box(24, 3.5, -24.3, 8, 7, 5, F.dom), { typ: 'prisma', x: 24, y: 7, z: -24.3, b: 5, h: 3, t: 8, farbe: F.schiefer, winkel: Math.PI / 2 },
     box(19.5, 8, -22.6, 2.4, 16, 2.4, F.dom), box(19.5, 8, -26, 2.4, 16, 2.4, F.dom), { typ: 'kegel', x: 19.5, y: 16, z: -22.6, r: 1.6, h: 6, seiten: 8, farbe: F.dom }, { typ: 'kegel', x: 19.5, y: 16, z: -26, r: 1.6, h: 6, seiten: 8, farbe: F.dom }],
@@ -210,19 +213,19 @@ const ELEMENTE_ROH = [
   { id: 'nord_sued_fahrt', art: 'strasse', von: 1960, bis: IMMER, leitbild: 'autogerecht', wege: [linie(NSF, 3, '#cfc6b2')], koerper: [box(15, 0.6, -20, 5, 1.2, 4, '#9b9488')], etiketten: [E('Nord-Süd-Fahrt (Tunnel Tunisstraße 1966)', 15, 3, -6, true, [1975]), E('Nord-Süd-Fahrt', 15, 3, -6, false, [1985, 2025])] },
   { id: 'severinsbruecke', art: 'strasse', von: 1959, bis: IMMER, leitbild: 'autogerecht', wege: [linie([[28, 40], [56, 38], [80, 33]], 2.2, '#a8a8a8', { ueberlagert: true })], etiketten: [E('Severinsbrücke (1959)', 66, 3, 36, false, [1975])] },
   { id: 'parkhaeuser', art: 'bebauung', von: 1960, bis: IMMER, leitbild: 'autogerecht', koerper: [box(10, 1.6, -10, 3, 3.2, 3, '#b8b2a6'), box(10, 1.6, 22, 3, 3.2, 3, '#b8b2a6'), box(-12, 1.6, -36, 3, 3.2, 3, '#b8b2a6')], etiketten: [E('Parkhäuser', 10, 4, 22, false, [1975])] },
-  { id: 'stadtautobahn_geplant', art: 'geplant', von: 1965, bis: 1976, leitbild: 'autogerecht', wege: [linie([[-70, -60], [-82, -20], [-82, 20], [-72, 52]], 4, F.geplant, { ueberlagert: true, geplant: true })], etiketten: [E('geplante Stadtautobahn (nie gebaut)', -96, 3, 22, true, [1975])] },
-  { id: 'suburbanisierung', art: 'prozess', von: 1960, bis: 1990, prozess: 'Suburbanisierung', pfeile: [[[-88, -50], [-120, -80]], [[-90, 40], [-122, 80]], [[100, 20], [124, 60]]], etiketten: [E('Suburbanisierung: Wegzug ins Umland', -110, 4, 70, true, [1975])] },
+  { id: 'stadtautobahn_geplant', art: 'geplant', von: 1965, bis: 1976, leitbild: 'autogerecht', wege: [linie([[-70, -60], [-82, -20], [-82, 20], [-72, 52]], 4, F.geplant, { ueberlagert: true, geplant: true })], etiketten: [E('geplante Stadtautobahn (nie gebaut)', -70, 3, 30, true, [1975])] },
+  { id: 'suburbanisierung', art: 'prozess', von: 1960, bis: 1990, prozess: 'Suburbanisierung', pfeile: [[[-88, -50], [-120, -80]], [[-90, 40], [-122, 80]], [[100, 20], [124, 60]]], etiketten: [E('Suburbanisierung: Wegzug ins Umland', -78, 4, 74, true, [1975])] },
 
   // Behutsamer Stadtumbau / ökologische Stadterneuerung
-  { id: 'hofbegruenung', art: 'gruen', von: 1980, bis: IMMER, leitbild: 'behutsam_oekologisch', flaechen: () => NEU_BLOECKE().filter(k => k.r < 0.7).map(k => ({ form: 'rect', x0: r1(k.x - k.b / 2 + 2), x1: r1(k.x + k.b / 2 - 2), z0: r1(k.z - k.t / 2 + 2), z1: r1(k.z + k.t / 2 - 2), farbe: F.gruen })), etiketten: [E('begrünte Innenhöfe', -50, 4, 40, true, [1985])] },
+  { id: 'hofbegruenung', art: 'gruen', von: 1980, bis: IMMER, leitbild: 'behutsam_oekologisch', flaechen: () => NEU_BLOECKE().filter(k => k.r < 0.7).map(k => ({ form: 'rect', x0: r1(k.x - k.b / 2 + 2), x1: r1(k.x + k.b / 2 - 2), z0: r1(k.z - k.t / 2 + 2), z1: r1(k.z + k.t / 2 - 2), farbe: '#8cc56e' })), etiketten: [E('begrünte Innenhöfe', -50, 4, 40, true, [1985])] },
   { id: 'verkehrsberuhigt', art: 'strasse', von: 1980, bis: IMMER, leitbild: 'behutsam_oekologisch', wege: [linie([[23, -24], [23, 13]], 1.6, '#e9c46a', { ueberlagert: true }), linie([[-16, 0], [22, 0]], 1.6, '#e9c46a', { ueberlagert: true })], etiketten: [E('Fußgängerzone, verkehrsberuhigte Straßen', 23, 3, 8, true, [1985])] },
   { id: 'altbau_saniert', art: 'prozess', von: 1975, bis: IMMER, leitbild: 'behutsam_oekologisch', etiketten: [E('Altbauten saniert statt abgerissen', -40, 5, 70, false, [1985])] },
 
   // Nachhaltige Stadtentwicklung
   { id: 'mediapark', art: 'bebauung', von: 1992, bis: IMMER, leitbild: 'nachhaltig', flaechen: [{ form: 'polygon', punkte: [[-44, -84], [-18, -84], [-18, -70], [-44, -70]], farbe: '#cfe0c0' }, { form: 'ellipse', cx: -31, cz: -77, rx: 3.5, rz: 2, farbe: F.wasser }], koerper: [box(-38, 3, -81, 4, 6, 3, F.glas), box(-24, 2, -81, 5, 4, 3, F.glas), box(-26, 6, -72.5, 2.4, 12, 2.4, F.glas)], etiketten: [E('Mediapark (früher Güterbahnhof)', -31, 8, -77, false, [2025])] },
   { id: 'hafen_umbau', art: 'bebauung', von: 2005, bis: IMMER, leitbild: 'nachhaltig', koerper: [[50, 20], [55, 36]].map(([x, z]) => box(x + 1.2, 2, z, 2.4, 4, 5, '#e7e1d6', -1.27)) },
-  { id: 'kranhaeuser', art: 'wahrzeichen', von: 2010, bis: IMMER, leitbild: 'nachhaltig', koerper: [[52, 24], [54.5, 32], [57, 40]].flatMap(([x, z]) => [box(x + 1.5, 5, z, 1.8, 10, 1.8, F.glas), box(x + 1.5, 10.6, z - 0.2, 2.2, 1.6, 7, F.glas, -1.27)]), etiketten: [E('Kranhäuser (2010) im Rheinauhafen', 56, 14, 30, true, [2025])] },
-  { id: 'deutzer_hafen_neu', art: 'prozess', von: 2020, bis: IMMER, leitbild: 'nachhaltig', etiketten: [E('Deutzer Hafen: neues Quartier in Bau', 86, 3, 40, false, [2025])] }
+  { id: 'kranhaeuser', art: 'wahrzeichen', von: 2010, bis: IMMER, leitbild: 'nachhaltig', koerper: [[52, 24], [54.5, 32], [57, 40]].flatMap(([x, z]) => [box(x + 1.5, 7, z, 2.2, 14, 2.2, '#7f9fb8'), box(x + 1.5, 14.8, z - 0.4, 2.6, 2, 8, '#7f9fb8', -1.27)]), etiketten: [E('Kranhäuser (2010) im Rheinauhafen', 56, 14, 30, true, [2025])] },
+  { id: 'deutzer_hafen_neu', art: 'prozess', von: 2020, bis: IMMER, leitbild: 'nachhaltig', etiketten: [E('Deutzer Hafen: neues Quartier in Bau', 80, 3, 48, false, [2025])] }
 ];
 
 // Blockraster der Neustadt und von Deutz (einmal berechnet; ausgenommen sind Bahn- und Sonderflächen)

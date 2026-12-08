@@ -36,7 +36,7 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     ev.currentTarget.setAttribute('aria-pressed', String(an));
     ansicht3d?.etiketten(an);
   });
-  rahmen3d.querySelector('.zurueck-knopf').addEventListener('click', () => { kipper.value = 0; ansicht3d?.kippe(0); });
+  rahmen3d.querySelector('.zurueck-knopf').addEventListener('click', () => { kipper.value = 0; ansicht3d?.kippe(0); ansicht3d?.zuruecksetzen(); });
 
   function zeige3d() {
     const platz = $('modell-platz');
