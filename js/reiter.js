@@ -13,3 +13,7 @@ export function routeAusHash(hash, aktuell = 'entstehung') {
   for (const [reiter, module] of Object.entries(MODULE_JE_REITER)) if (module.includes(ziel)) return { reiter, modul: ziel };
   return { reiter: 'entstehung', modul: 'epochen' };
 }
+
+// Welche Abschnitte verborgen werden: alle außer dem Ziel (verhindert, dass beim ersten Aufruf per Adresse
+// der Startabschnitt „Epochen“ zusätzlich sichtbar bleibt).
+export const verborgeneAbschnitte = (ids, ziel) => Object.fromEntries(ids.map(id => [id, id !== ziel]));

@@ -12,7 +12,7 @@ import { erstelleLageModul } from './ui-lage.js';
 import { erstelleQuizModul } from './ui-quiz.js';
 import { erstelleSicherungsModul } from './ui-sicherung.js';
 import { esc, $ } from './dom.js';
-import { routeAusHash } from './reiter.js';
+import { routeAusHash, verborgeneAbschnitte } from './reiter.js';
 import { erstelleKoelnModul } from './ui-koeln.js';
 import { erstelleZeitreiseModul } from './ui-zeitreise.js';
 import { erstelleLeitbildModul } from './ui-leitbilder.js';
@@ -22,6 +22,7 @@ import { AUSSCHNITTE } from '../daten/zeitreise.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 import { erstelleViertelModul } from './ui-viertel.js';
 import { erstelleKurvenModul } from './ui-kurven.js';
+import { erstelleLdModul } from './ui-ld.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
@@ -41,7 +42,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
-    viertel: erstelleViertelModul(speicher), kurven: erstelleKurvenModul(speicher), ld: platzhalter(), wirklichkeit: platzhalter(),
+    viertel: erstelleViertelModul(speicher), kurven: erstelleKurvenModul(speicher), ld: erstelleLdModul(speicher), wirklichkeit: platzhalter(),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen
@@ -65,9 +66,10 @@ function start() {
 
   function zeigeModul(ziel) {
     const { reiter: neuerReiter, modul: name } = routeAusHash('#' + ziel, reiter);
-    if (aktiv && aktiv !== name) { module[aktiv].verberge(); $(aktiv).hidden = true; }
+    if (aktiv && aktiv !== name) module[aktiv].verberge();
     if (neuerReiter !== reiter || !aktiv) setzeReiter(neuerReiter);
-    $(name).hidden = false;
+    const verborgen = verborgeneAbschnitte([...document.querySelectorAll('main > section')].map(s => s.id), name);
+    for (const [id, aus] of Object.entries(verborgen)) $(id).hidden = aus;
     document.querySelectorAll('.module [data-modul]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modul === name)));
     aktiv = name;
     try { module[name].vorbereite?.(); } catch (fehler) { console.error(fehler); }

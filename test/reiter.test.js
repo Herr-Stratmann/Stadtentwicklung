@@ -30,3 +30,8 @@ test('Reiter Gentrifizierung: Einstieg, Module und Ergebnisse', () => {
   assert.deepEqual(routeAusHash('#ergebnisse', 'gentrifizierung'), { reiter: 'gentrifizierung', modul: 'ergebnisse' });
   assert.deepEqual(MODULE_JE_REITER.gentrifizierung, ['viertel', 'kurven', 'ld', 'wirklichkeit', 'ergebnisse']);
 });
+
+test('Beim Aufruf eines Moduls ist nur dessen Abschnitt sichtbar (auch beim ersten Aufruf per Adresse)', async () => {
+  const { verborgeneAbschnitte } = await import('../js/reiter.js');
+  assert.deepEqual(verborgeneAbschnitte(['epochen', 'koeln', 'ld'], 'ld'), { epochen: true, koeln: true, ld: false });
+});

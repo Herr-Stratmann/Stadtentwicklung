@@ -5,6 +5,8 @@ import { erstelleViertelAnsicht } from './viertel3d.js';
 import { HAEUSER, STADTRAND, PIONIERSTRASSE } from './modelle/viertel.js';
 import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete } from './gentri.js';
 import { hausAufrissSvg } from './aufriss.js';
+import { heldenImViertel } from './ld.js';
+import { LD_KARTEN } from '../daten/ld-karten.js';
 import { STUFEN_FARBEN, GRUPPEN_FARBEN } from './gentri-farben.js';
 import { GRUPPEN, PHASEN, M9_STUFEN, HAUSSTUFEN, M7, RENT_GAP, SCHALTER, SCHALTER_KENNZEICHNUNG, PHASE_BELEG } from '../daten/gentrifizierung.js';
 
@@ -13,7 +15,7 @@ export const neuerGentriZustand = () => ({ t: 0.5, schalter: {}, insituFrei: fal
 export function erstelleViertelModul(speicher) {
   speicher.gentri ??= neuerGentriZustand();
   const g = () => speicher.gentri;
-  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1;
+  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null;
 
   $('gv-inhalt').innerHTML = `
     <div class="gv-zeit">
@@ -116,6 +118,9 @@ export function erstelleViertelModul(speicher) {
     letztePhase = gewaehlt ? -1 : k;
     $('gv-legende').innerHTML = legende();
     ansicht?.setze({ ...r, ebene, gemeinwohl: !!g().schalter.gemeinwohl, gewaehlt }, { uebergang });
+    const h = g().ldImViertel === false ? [] : heldenImViertel(g().ld.antworten ?? {}, LD_KARTEN, t);
+    const schluessel = h.map(x => x.id).join();
+    if (ansicht && schluessel !== heldenSchluessel) { heldenSchluessel = schluessel; ansicht.helden(h); }
   }
 
   function setzeZeit(t, uebergang = true) { g().t = Math.max(0, Math.min(5, t)); zeichne(uebergang); }
@@ -165,6 +170,6 @@ export function erstelleViertelModul(speicher) {
       letztePhase = -1;
       zeichne();
     },
-    verberge() { stoppe(); ansicht?.zerstoere(); ansicht = null; }
+    verberge() { stoppe(); ansicht?.zerstoere(); ansicht = null; heldenSchluessel = null; }
   };
 }

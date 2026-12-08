@@ -209,3 +209,25 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .rueckmeldung.hinweis { background: #fff6dd; border-left: 4px solid var(--akzent); }
 .rueckmeldung p { margin: 6px 0 0; }
 .punktwahl { flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ld-kopf .zeile { flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.schalter-klein { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.ld-karten { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 14px; }
+.ld-karte { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 12px 14px; }
+.ld-karte h3 { margin: 0 0 4px; font-size: 17px; }
+.ld-karte.richtig { border-color: #1e7d3a; box-shadow: inset 4px 0 0 #1e7d3a; }
+.ld-karte.teilweise, .ld-karte.falsch { box-shadow: inset 4px 0 0 var(--akzent); }
+.ld-text { margin: 0 0 8px; font-style: italic; }
+.ld-feld { margin: 6px 0; }
+.ld-feld > .leise { display: block; font-size: 13px; margin-bottom: 2px; }
+.ld-feld.ok .chip[aria-pressed="true"] { outline: 3px solid #1e7d3a; outline-offset: 1px; }
+.ld-feld.nein .chip[aria-pressed="true"] { outline: 3px dashed #b3261e; outline-offset: 1px; }
+.ld-wahl { gap: 4px; }
+.ld-wahl .chip { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+.etikett3d.held { background: #fff; border: 2px solid var(--tief2); font-size: 13.5px; }
+.nur-druck { display: none; }
+@media print {
+  body.druck-ld > *:not(main), body.druck-ld main > section:not(#ld), body.druck-ld #ld > *:not(#ld-inhalt), body.druck-ld #ld-inhalt > *:not(#ld-druck) { display: none !important; }
+  body.druck-ld #ld-druck { display: block !important; }
+  .druck-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .druck-karte { border: 1.5px dashed #555; padding: 8px 10px; break-inside: avoid; font-size: 12pt; }
+}

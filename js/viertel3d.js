@@ -77,11 +77,13 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   let alteBelegung = null;
 
   // Etiketten
-  const etiketten = [
+  let heldenEtiketten = [], heldenMeshes = [];
+  const feste = [
     { text: 'Pionier-Straße', pos: new THREE.Vector3(PIONIERSTRASSE.x, 1, PIONIERSTRASSE.z) },
     { text: 'preiswerte Quartiere am Stadtrand', pos: new THREE.Vector3((STADTRAND.x0 + STADTRAND.x1) / 2, 24, STADTRAND.z0 + 4) }
   ].map(e => { const el = document.createElement('div'); el.className = 'etikett3d'; el.textContent = e.text; buehne.append(el); return { ...e, el }; });
   function setzeEtiketten() {
+    const etiketten = [...heldenEtiketten, ...feste];
     const r = buehne.getBoundingClientRect();
     const liste = etiketten.map(e => {
       const p = e.pos.clone().project(kamera), sichtbar = p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02;
@@ -185,14 +187,32 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
     anfordern();
   }
 
+  // Personen aus dem Lebendigen Diagramm: größere Figur mit Namen vor „ihrem“ Haus; Wegziehende auf dem Weg zum Stadtrand
+  const PFEIL = { zu: '↑ zieht zu', bleibt: '→ bleibt', weg: '↓ zieht weg' };
+  function helden(liste) {
+    heldenMeshes.forEach(m => { szene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    heldenEtiketten.forEach(e => e.el.remove());
+    heldenMeshes = []; heldenEtiketten = [];
+    for (const p of liste) {
+      const h = HAEUSER[p.haus - 1], [vx, vz] = h.vorne, d = h.tiefe / 2 + 4.5;
+      const pos = p.bewegung === 'weg' ? new THREE.Vector3(50, 0, h.z) : new THREE.Vector3(h.x + vx * d, 0, h.z + vz * d);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 5, 14), new THREE.MeshLambertMaterial({ color: GRUPPEN_FARBEN[p.gruppe], emissive: '#222' }));
+      m.position.set(pos.x, 2.5, pos.z); szene.add(m); heldenMeshes.push(m);
+      const el = document.createElement('div'); el.className = 'etikett3d held'; el.textContent = `${p.name} ${PFEIL[p.bewegung] ?? ''}`; buehne.append(el);
+      heldenEtiketten.push({ el, pos: new THREE.Vector3(pos.x, 6.5, pos.z) });
+    }
+    renderer.shadowMap.needsUpdate = true; anfordern();
+  }
+
   groesse();
   return {
-    setze,
+    setze, helden,
     waehleHaus(cb) { waehle = cb; },
     kamera(name) { ansicht = name; setzeKamera(); },
     zerstoere() {
       renderer.setAnimationLoop(null); beobachter.disconnect(); steuerung.dispose();
-      etiketten.forEach(e => e.el.remove());
+      [...feste, ...heldenEtiketten].forEach(e => e.el.remove());
+      heldenMeshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
       wegwerf.forEach(x => x.dispose()); figuren.dispose(); laeufer.dispose();
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     }
