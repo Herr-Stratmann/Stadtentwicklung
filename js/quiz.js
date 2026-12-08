@@ -40,17 +40,11 @@ export function nochmal(zustand, aufgabeId) {
 }
 
 // Auswahlgruppen für die Merkmals-Chips: Diercke-Merkmale nach Epochen (D 185 M6), dann Ergänzungen. Jedes Merkmal genau einmal.
-export function merkmalGruppen(EPOCHEN, MERKMALE) {
-  const ergaenzt = new Set(MERKMALE.filter(m => m.ergaenzt).map(m => m.id));
-  const vergeben = new Set();
-  const aus = id => EPOCHEN.find(e => e.id === id).merkmale.filter(m => !ergaenzt.has(m) && !vergeben.has(m) && vergeben.add(m));
-  const gruppen = [
-    ['Mittelalter (D 185 M6)', aus('hochmittelalter')],
-    ['Frühe Neuzeit (D 185 M6)', aus('fruehe_neuzeit')],
-    ['Industrialisierung (D 185 M6, D 187 M5)', aus('industrialisierung')]
-  ];
-  const rest = MERKMALE.filter(m => !ergaenzt.has(m.id) && !vergeben.has(m.id)).map(m => m.id);
-  if (rest.length) gruppen[0][1].push(...rest);
-  gruppen.push(['Weitere Merkmale (nicht aus Diercke)', [...ergaenzt]]);
+// Gruppiert die Merkmale nach neutralen Themen; Merkmale ohne Thema kommen unter „Weitere Merkmale“.
+export function themenGruppen(ids, THEMEN) {
+  const vorhanden = new Set(ids), vergeben = new Set();
+  const gruppen = THEMEN.map(([titel, liste]) => [titel, liste.filter(id => vorhanden.has(id) && !vergeben.has(id) && vergeben.add(id))]).filter(([, l]) => l.length);
+  const rest = ids.filter(id => !vergeben.has(id));
+  if (rest.length) gruppen.push(['Weitere Merkmale', rest]);
   return gruppen;
 }

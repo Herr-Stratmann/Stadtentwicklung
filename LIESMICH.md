@@ -43,13 +43,13 @@ Wenn der Schlüssel nicht funktioniert, läuft die Seite trotzdem: In NRW, Spani
 - **Köln im Wandel:** eigenes, stark vereinfachtes 3D-Modell der Kölner Innenstadt mit acht Halten nach der Zeitleiste in Diercke S. 186–189. Film-Modus mit Impulsfragen, Ebenen „Leitbild hervorheben“, „Prozesse“, „Gebäude“.
 - **Leitbilder:** sieben idealtypische 3D-Modelle (Gartenstadt 1898 bis nachhaltige Stadtentwicklung) mit Steckbrief und Sprung in den Detektiv.
 - **Zeitreise:** feste Bildausschnitte aus den historischen Karten von Geobasis NRW (Tranchot 1801–1828, Uraufnahme 1836–1850, Neuaufnahme 1891–1912) gegen das heutige Luftbild (DOP NRW), Datenlizenz Deutschland – Zero – 2.0. Benötigt `www.wms.nrw.de`.
-- **Leitbild-Detektiv:** Live-Luftbild wie das Quiz, sieben Fälle (Köln, Essen, Bielefeld-Sennestadt). Die Ausschnitte bitte vor dem Einsatz einmal durchklicken.
+- **Leitbild-Detektiv:** Live-Luftbild wie das Quiz, Merkmale nach neutralen Themen (nicht nach Leitbildern) geordnet, sieben Fälle (Köln, Essen, Bielefeld-Sennestadt). Die Ausschnitte bitte vor dem Einsatz einmal durchklicken.
 - Notizen aus allen Modulen landen unter „Ergebnisse“.
 
 ## Ansicht „Gentrifizierung“ (Bau 3, Stufe 1)
 
 Nach Diercke S. 198 f. (Wohnen im Kern der Stadt), ersetzt die frühere Einzeldatei `Gentrifizierung_3D-Modell.html`.
-- **Viertel im Wandel:** eigenes 3D-Altbauviertel (40 Häuser) über die fünf Phasen aus M3, Hauszustände nach M9, Ebenen Zustand/Miete/Bewohner, Figuren ziehen zu und weg. Haus antippen → Aufriss mit Wohnungen und Laden. Eingriffe der Stadt (gekennzeichnet „Zusatz, nicht im Buch“).
+- **Viertel im Wandel:** eigenes 3D-Altbauviertel (40 Häuser) über die fünf Phasen aus M3, Hauszustände nach M9, Ebenen Zustand/Miete/Bewohner, Figuren ziehen zu und weg. Haus antippen (oder in der Liste wählen) → Aufriss mit Wohnungen und Laden. „Modell (M3) einblenden“ zeigt unter dem Viertel das Kurvendiagramm mit mitlaufendem Zeitstrich und den Trends der Phase; eine angetippte Gruppe bleibt im Viertel farbig und lässt sich so verfolgen. Eingriffe der Stadt (gekennzeichnet „Zusatz, nicht im Buch“).
 - **Modell (M3):** schematisches Diagramm ohne Zahlen, gekoppelt an die Zeit des Viertels; Zeitband (Ergänzung Cornelsen), Mietkurve (Annahme); Aufgabe 3: In-Situ-Kurve zeichnen, begründen, dann aufdecken – erst danach ist der In-Situ-Schalter im Viertel frei.
 - **Lebendiges Diagramm:** 16 Karten (Gruppe, Phase, Bewegung), Prüfen mit Erklärung; richtig gelegte Personen erscheinen im Viertel. „Karten drucken“ liefert Rollenkarten und Bodenplan ohne Lösungen.
 - **Modell und Wirklichkeit:** Berlin-Friedrichshain-Kreuzberg je Phase, M9-Zuordnung, Modelltest für ein eigenes Viertel, Grenzen des Modells, Aufgabe 4 mit Schreibstütze.

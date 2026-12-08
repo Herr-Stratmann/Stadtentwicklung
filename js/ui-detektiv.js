@@ -1,6 +1,7 @@
 // Modul „Leitbild-Detektiv“: wie das Luftbild-Quiz, aber Leitbilder statt Epochen (Quiz-Logik wiederverwendet).
 import { zeigeKarte } from './karte.js';
-import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, neuerQuizZustand } from './quiz.js';
+import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, neuerQuizZustand, themenGruppen } from './quiz.js';
+import { LEITBILD_MERKMAL_THEMEN } from '../daten/entwicklung.js';
 import { alsQuizAufgaben } from '../daten/detektiv.js';
 import { esc, $, ANSICHT_NAMEN, statusText } from './dom.js';
 
@@ -10,8 +11,8 @@ export function erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_
   speicher.detektiv ??= neuerQuizZustand(AUFGABEN);
   const merkmal = Object.fromEntries(LEITBILD_MERKMALE.map(m => [m.id, m]));
   const epocheName = Object.fromEntries(EPOCHEN.map(e => [e.id, e.name]));
-  const vergeben = new Set();
-  const GRUPPEN = LEITBILDER.map(l => [l.name, l.merkmale.filter(m => !vergeben.has(m) && vergeben.add(m))]).filter(([, ids]) => ids.length);
+  // Merkmale nach neutralen Themen (nicht nach Leitbildern – sonst verrieten die Überschriften die Lösung)
+  const GRUPPEN = themenGruppen(LEITBILD_MERKMALE.map(m => m.id), LEITBILD_MERKMAL_THEMEN);
 
   let stufe = 1;
   let index = 0;

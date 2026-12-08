@@ -81,13 +81,31 @@ test('antworte funktioniert ohne structuredClone (Safari 15.0–15.3)', () => {
   } finally { globalThis.structuredClone = alt; }
 });
 
-import { merkmalGruppen } from '../js/quiz.js';
+import { themenGruppen } from '../js/quiz.js';
 import { EPOCHEN } from '../daten/epochen.js';
-import { MERKMALE } from '../daten/merkmale.js';
-test('jedes Merkmal steht in genau einer Auswahlgruppe des Quiz', () => {
-  const ids = merkmalGruppen(EPOCHEN, MERKMALE).flatMap(([, liste]) => liste);
-  assert.equal(ids.length, new Set(ids).size);
-  assert.deepEqual([...ids].sort(), MERKMALE.map(m => m.id).sort());
+import { MERKMALE, MERKMAL_THEMEN } from '../daten/merkmale.js';
+import { LEITBILDER, LEITBILD_MERKMALE, LEITBILD_MERKMAL_THEMEN } from '../daten/entwicklung.js';
+
+function pruefeNeutral(gruppen, alleIds, loesungen, namen) {
+  const ids = gruppen.flatMap(([, liste]) => liste);
+  assert.equal(ids.length, new Set(ids).size, 'Merkmal doppelt');
+  assert.deepEqual([...ids].sort(), [...alleIds].sort(), 'Merkmal fehlt oder unbekannt');
+  for (const [titel, liste] of gruppen) {
+    for (const n of namen) assert.ok(!titel.toLowerCase().includes(n.toLowerCase()), `Überschrift „${titel}“ nennt „${n}“`);
+    for (const l of loesungen) assert.ok(!(l.length > 1 && l.every(id => liste.includes(id)) && liste.length === l.length), `Gruppe „${titel}“ ist genau eine Lösung`);
+  }
+}
+
+test('Quiz: Merkmale nach neutralen Themen, nicht nach Epochen gruppiert (verrät sonst die Lösung)', () => {
+  pruefeNeutral(themenGruppen(MERKMALE.map(m => m.id), MERKMAL_THEMEN), MERKMALE.map(m => m.id), EPOCHEN.map(e => e.merkmale), ['Römer', 'Mittelalter', 'Neuzeit', 'Industrialisierung', 'Jahrhundert']);
+});
+
+test('Leitbild-Detektiv: Merkmale nach neutralen Themen, nicht nach Leitbildern gruppiert', () => {
+  pruefeNeutral(themenGruppen(LEITBILD_MERKMALE.map(m => m.id), LEITBILD_MERKMAL_THEMEN), LEITBILD_MERKMALE.map(m => m.id), LEITBILDER.map(l => l.merkmale), LEITBILDER.map(l => l.name));
+});
+
+test('themenGruppen: Merkmale ohne Thema landen unter „Weitere Merkmale“', () => {
+  assert.deepEqual(themenGruppen(['a', 'b', 'c'], [['Eins', ['b']]]), [['Eins', ['b']], ['Weitere Merkmale', ['a', 'c']]]);
 });
 
 test('naechsteHilfe: nach Luftbild-Ausfall (Start im Schwarzplan) bleibt die Karte als Hilfe', async () => {

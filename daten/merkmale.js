@@ -46,3 +46,11 @@ export const LAGEFAKTOREN = [
   { id: 'handelswege', text: 'Kreuzung von Handelswegen', art: 'funktional' },
   { id: 'verteidigung', text: 'Leichte Verteidigung', art: 'funktional' }
 ];
+
+// Neutrale Themen für die Auswahl im Luftbild-Quiz (nicht nach Epochen – das verriete die Lösung).
+export const MERKMAL_THEMEN = [
+  ['Straßennetz und Grundriss', ['raster', 'enge_gassen', 'achsen_auf_schloss', 'parallele_gassen', 'roemisches_raster', 'radial_zum_zentrum', 'abgeschraegte_ecken', 'geometrische_achsen', 'strassenkreuz_markt', 'magistrale']],
+  ['Plätze und Gebäude', ['dichte_bebauung', 'schloss_residenz', 'marktplatz', 'wohnkomplexe', 'kirche_zentrum', 'blockrand_hinterhoefe', 'grosser_markt_gitter', 'villengebiet', 'domburg', 'werkssiedlung', 'zwei_kerne']],
+  ['Befestigung und Stadtrand', ['ringstrasse', 'burg', 'vaubansche_festung', 'ovale_mauer', 'wallgruen', 'stadttore', 'rechteckiger_umriss']],
+  ['Grün, Verkehr und Industrie', ['geometrische_parks', 'bahnhof_gleise', 'industrieflaechen']]
+];

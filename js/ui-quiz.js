@@ -1,13 +1,14 @@
 // Modul 3: Luftbild-Quiz mit Hilfestufen Luftbild → Karte → Schwarzplan.
 import { zeigeKarte } from './karte.js';
-import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, merkmalGruppen } from './quiz.js';
+import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, themenGruppen } from './quiz.js';
+import { MERKMAL_THEMEN } from '../daten/merkmale.js';
 import { esc, $, ANSICHT_NAMEN, statusText } from './dom.js';
 
 export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, speicher) {
   const merkmal = Object.fromEntries(MERKMALE.map(m => [m.id, m]));
   const epocheName = Object.fromEntries(EPOCHEN.map(e => [e.id, e.name]));
   const stadt = Object.fromEntries(STAEDTE.map(s => [s.id, s]));
-  const GRUPPEN = merkmalGruppen(EPOCHEN, MERKMALE);
+  const GRUPPEN = themenGruppen(MERKMALE.map(m => m.id), MERKMAL_THEMEN);
 
   let stufe = 1;
   let index = 0;
@@ -56,7 +57,7 @@ export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, spei
     const merkmalChips = GRUPPEN.map(([titel, ids]) => `<p class="gruppe-titel">${esc(titel)}</p><div class="chips">${ids.map(id => {
       let k = '';
       if (gesperrt) k = ant.merkmale.includes(id) ? (passend.has(id) ? 'richtig' : 'falsch') : (a.merkmale.tragend.includes(id) ? 'fehlt' : '');
-      return chip('merkmal', id, merkmal[id].text, ant.merkmale.includes(id), k, gesperrt, false);
+      return chip('merkmal', id, merkmal[id].text, ant.merkmale.includes(id), k, gesperrt, !!merkmal[id].ergaenzt);
     }).join('')}</div>`).join('');
 
     const hinweis = a.stufe > 1 ? `<p class="leise">Hier überlagern sich mehrere Epochen. Wähle mindestens ${a.epochen.mindestens}.</p>` : '<p class="leise">Wähle eine Epoche.</p>';

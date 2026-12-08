@@ -194,3 +194,11 @@ export const HALTE = [
     kamera: { lonlat: [6.962, 50.930], zoom: 1.8, kipp: 50 }
   }
 ];
+
+// Neutrale Themen für die Auswahl im Leitbild-Detektiv (nicht nach Leitbildern – das verriete die Lösung).
+export const LEITBILD_MERKMAL_THEMEN = [
+  ['Bebauung', ['lb_zeilenbau', 'lb_blockrand_erhalten', 'lb_kleinhaeuser', 'lb_dichte_kompakt', 'lb_hochhaus', 'lb_lueckenschluss']],
+  ['Straßen und Verkehr', ['lb_verkehrsberuhigung', 'lb_schneise', 'lb_oepnv', 'lb_geschwungene_strassen', 'lb_parkhaus', 'lb_kreuzungsbauwerk']],
+  ['Lage und Gliederung', ['lb_nachbarschaft', 'lb_grosswohnsiedlung', 'lb_gruenguertel', 'lb_funktionstrennung', 'lb_siedlung_rand']],
+  ['Grün und Nutzung', ['lb_nutzungsmischung', 'lb_hofbegruenung', 'lb_flaechenrecycling']]
+];
