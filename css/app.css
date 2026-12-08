@@ -231,3 +231,12 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
   .druck-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .druck-karte { border: 1.5px dashed #555; padding: 8px 10px; break-inside: avoid; font-size: 12pt; }
 }
+.tabelle { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tabelle th, .tabelle td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--linie); }
+.tabelle td:first-child { white-space: nowrap; font-weight: 600; }
+.tabelle tr.aktuell { background: #f4ebf3; box-shadow: inset 4px 0 0 var(--tief2); }
+.m9-karte { border: 1px solid var(--linie); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.m9-karte .chips { margin-top: 4px; gap: 4px; }
+.m9-karte .chip { min-height: 34px; padding: 3px 9px; font-size: 13.5px; }
+.m9-karte.ok { border-color: #1e7d3a; box-shadow: inset 4px 0 0 #1e7d3a; }
+.m9-karte.nein { border-color: #b3261e; box-shadow: inset 4px 0 0 #b3261e; }

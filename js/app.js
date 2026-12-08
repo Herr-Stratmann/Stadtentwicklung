@@ -23,11 +23,11 @@ import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 import { erstelleViertelModul } from './ui-viertel.js';
 import { erstelleKurvenModul } from './ui-kurven.js';
 import { erstelleLdModul } from './ui-ld.js';
+import { erstelleWirklichkeitsModul } from './ui-wirklichkeit.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
 
-const platzhalter = () => ({ zeige() {}, verberge() {} });
 
 function start() {
   if (typeof maplibregl === 'undefined') {
@@ -42,7 +42,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
-    viertel: erstelleViertelModul(speicher), kurven: erstelleKurvenModul(speicher), ld: erstelleLdModul(speicher), wirklichkeit: platzhalter(),
+    viertel: erstelleViertelModul(speicher), kurven: erstelleKurvenModul(speicher), ld: erstelleLdModul(speicher), wirklichkeit: erstelleWirklichkeitsModul(speicher),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen
