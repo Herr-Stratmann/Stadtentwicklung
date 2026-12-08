@@ -119,7 +119,32 @@
     </div>
   </section>
   <section id="leitbilder" hidden><div class="einleitung"><h2>Städtebauliche Leitbilder</h2><p>Folgt.</p></div></section>
-  <section id="zeitreise" hidden><div class="einleitung"><h2>Zeitreise</h2><p>Folgt.</p></div></section>
+  <section id="zeitreise" hidden>
+    <div class="einleitung">
+      <h2>Zeitreise: Karte damals – Luftbild heute</h2>
+      <p>Wähle einen Ausschnitt und eine historische Karte. Schiebe den Regler (oder ziehe den Griff im Bild), um zwischen damals und heute zu wechseln. Mit 1×, 2× und 3× vergrößerst du das Bild.</p>
+    </div>
+    <div class="chips" id="zr-ausschnitte" role="group" aria-label="Ausschnitt wählen"></div>
+    <div class="chips" id="zr-karten" role="group" aria-label="Historische Karte wählen"></div>
+    <div class="zwei">
+      <div class="klebt">
+        <div class="zr-rahmen" id="zr-rahmen">
+          <div class="zr-inhalt" id="zr-inhalt">
+            <img id="zr-heute" alt="Luftbild heute">
+            <img id="zr-damals" class="zr-oben" alt="Historische Karte">
+            <div class="zr-griff" id="zr-griff"><span>◀ ▶</span></div>
+            <span class="zr-marke links" id="zr-marke-damals">damals</span><span class="zr-marke rechts">heute</span>
+          </div>
+        </div>
+        <div class="zeile zr-steuerung">
+          <label class="leise">damals <input type="range" id="zr-regler" min="0" max="100" value="50" aria-label="Anteil der historischen Karte"> heute</label>
+          <button class="chip" data-zoom="1" aria-pressed="true">1×</button><button class="chip" data-zoom="2" aria-pressed="false">2×</button><button class="chip" data-zoom="3" aria-pressed="false">3×</button>
+        </div>
+        <p class="kartenstatus" id="zr-status" aria-live="polite"></p>
+      </div>
+      <div class="tafel" id="zr-tafel"></div>
+    </div>
+  </section>
   <section id="detektiv" hidden><div class="einleitung"><h2>Leitbild-Detektiv</h2><p>Folgt.</p></div></section>
 </main>
 
