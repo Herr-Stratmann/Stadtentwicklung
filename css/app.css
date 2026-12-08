@@ -167,3 +167,5 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .zr-steuerung { flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .zr-steuerung input[type=range] { width: 160px; vertical-align: middle; }
 @media print { .zr-rahmen, .zr-steuerung { display: none !important; } }
+.zr-hinweis { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: 80%; margin: 0; padding: 10px 14px; background: #fffdf8; border: 2px solid var(--schlecht); border-radius: 8px; color: var(--schlecht); font-weight: 600; text-align: center; z-index: 5; }
+.zr-hinweis[hidden] { display: none; }

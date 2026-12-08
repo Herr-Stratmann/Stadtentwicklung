@@ -41,11 +41,11 @@ export const LEITBILDER = [
   {
     id: 'charta_athen', name: 'Charta von Athen', zeit: '1933',
     anlass: 'Die dichte Industriestadt, in der Fabriken, Wohnungen und Verkehr eng gemischt waren, galt als ungesund.',
-    idee: 'Auf dem Kongress moderner Architekten (CIAM) 1933 wurde gefordert, die vier Funktionen Wohnen, Arbeiten, Freizeit und Verkehr räumlich voneinander zu trennen. Le Corbusier veröffentlichte die Ergebnisse später als „Charta von Athen“; Diercke nennt dafür 1941. Die Idee wurde als Funktionalismus bekannt.',
+    idee: 'Auf dem Kongress moderner Architekten (CIAM) 1933 wurde gefordert, die vier Funktionen Wohnen, Arbeiten, Freizeit und Verkehr räumlich voneinander zu trennen. Le Corbusier veröffentlichte die Ergebnisse 1943 als „Charta von Athen“ (Diercke nennt 1941). Die Idee wurde als Funktionalismus bekannt.',
     merkmale: ['lb_funktionstrennung'],
     beispiel: { name: 'kein reines Beispiel', text: 'In Reinform wurde die Charta kaum gebaut. Ihre Funktionstrennung prägt aber die Leitbilder der Nachkriegszeit, etwa die gegliederte und aufgelockerte Stadt und die Großwohnsiedlungen.' },
     kritik: 'Getrennte Funktionen erzeugen lange Wege und viel Verkehr; reine Wohngebiete sind tagsüber leer, Bürogebiete abends.',
-    hinweis: 'Diercke (D 187) nennt die Veröffentlichung 1941; der Kongress fand 1933 statt.',
+    hinweis: 'Diercke (D 187) nennt für die Veröffentlichung 1941; erschienen ist sie 1943. Der Kongress fand 1933 statt.',
     beleg: `${D187} (Kasten „Charta von Athen“)`
   },
   {

@@ -25,3 +25,12 @@ export function pixelGroesse({ breite, hoehe }, maxBreite) {
   const w = Math.min(maxBreite, 1600);
   return [w, Math.round((w * hoehe) / breite)];
 }
+
+// Hinweis unter der Zeitreise: offen = noch ladende Bilder, fehler = Namen der ausgefallenen Bilder,
+// langsam = Wartezeit überschritten (Schulfilter verwerfen Anfragen oft stillschweigend).
+export function ladeHinweis({ offen, fehler, langsam }) {
+  if (fehler.length) return { text: `${fehler.map(n => `„${n}“`).join(' und ')} konnte${fehler.length > 1 ? 'n' : ''} nicht geladen werden. Ist www.wms.nrw.de im Schulnetz erreichbar?`, warnung: true };
+  if (offen > 0 && langsam) return { text: 'Der Kartendienst lädt langsam. Ist www.wms.nrw.de im Schulnetz erreichbar? Ggf. kurz warten oder einen anderen Ausschnitt wählen.', warnung: true };
+  if (offen > 0) return { text: 'Karten werden geladen …', warnung: false };
+  return { text: '', warnung: false };
+}

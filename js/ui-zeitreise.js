@@ -1,6 +1,6 @@
 // Modul „Zeitreise“: historische Karte und heutiges Luftbild als feste Bilder mit Wischregler.
 import { esc, $ } from './dom.js';
-import { getMapUrl, bboxUm, pixelGroesse, DIENSTE } from './zeitreise.js';
+import { getMapUrl, bboxUm, pixelGroesse, DIENSTE, ladeHinweis } from './zeitreise.js';
 
 export function erstelleZeitreiseModul({ AUSSCHNITTE }, speicher) {
   speicher.entwicklung ??= { notizen: {}, zeitreise: {}, detektiv: null };
@@ -8,6 +8,8 @@ export function erstelleZeitreiseModul({ AUSSCHNITTE }, speicher) {
   let karte = ausschnitt.karten[0];
   let zoom = 1;
   let sichtbar = false;
+  let ladeNr = 0, wecker = null;
+  const WARTEZEIT = 15000;
 
   function zeichneWahl() {
     $('zr-ausschnitte').innerHTML = AUSSCHNITTE.map(a => `<button class="chip" data-ausschnitt="${esc(a.id)}" aria-pressed="${a.id === ausschnitt.id}">${esc(a.name)}</button>`).join('');
@@ -37,13 +39,23 @@ export function erstelleZeitreiseModul({ AUSSCHNITTE }, speicher) {
     $('zr-inhalt').style.width = `${zoom * 100}%`;
     $('zr-inhalt').style.aspectRatio = `${ausschnitt.breite} / ${ausschnitt.hoehe}`;
     $('zr-marke-damals').textContent = `damals (${DIENSTE[karte].kurz})`;
-    let offen = 2;
-    const fertig = () => { if (--offen === 0) $('zr-status').textContent = ''; };
-    $('zr-status').textContent = 'Karten werden geladen …';
+    const nr = ++ladeNr;
+    const st = { offen: 2, fehler: [], langsam: false };
+    const melde = () => {
+      if (nr !== ladeNr) return;
+      const h = ladeHinweis(st);
+      $('zr-status').textContent = h.text;
+      $('zr-status').className = 'kartenstatus' + (h.warnung ? ' warnung' : '');
+      $('zr-hinweis').textContent = h.warnung ? h.text : '';
+      $('zr-hinweis').hidden = !h.warnung;
+    };
+    clearTimeout(wecker);
+    wecker = setTimeout(() => { st.langsam = true; melde(); }, WARTEZEIT);
+    melde();
     for (const [id, dienst] of [['zr-damals', karte], ['zr-heute', 'dop']]) {
       const img = $(id);
-      img.onload = fertig;
-      img.onerror = () => { $('zr-status').textContent = `Das Bild „${DIENSTE[dienst].name}“ konnte nicht geladen werden. Ist www.wms.nrw.de im Schulnetz erreichbar?`; };
+      img.onload = () => { st.offen--; melde(); };
+      img.onerror = () => { st.offen--; st.fehler.push(DIENSTE[dienst].name); melde(); };
       img.src = getMapUrl(dienst, bbox, w, h);
     }
   }
@@ -91,6 +103,6 @@ export function erstelleZeitreiseModul({ AUSSCHNITTE }, speicher) {
 
   return {
     zeige() { sichtbar = true; ladeBilder(); },
-    verberge() { sichtbar = false; }
+    verberge() { sichtbar = false; clearTimeout(wecker); ladeNr++; }
   };
 }

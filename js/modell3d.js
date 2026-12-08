@@ -4,6 +4,7 @@
 // verschwundene sinken ein – so wird die Veränderung zwischen zwei Zeitständen sichtbar.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { erstelleAnimationsliste } from './animationen.js';
 const FARBE = { weg: '#efe7d6', mauer: '#a59d8f', baum: '#5f8f4e', pfeil: '#d9822b', hervor: '#c0392b' };
 
 export function webglMoeglich() {
@@ -50,7 +51,7 @@ export function erstelleModellAnsicht(buehne) {
   const festeGeos = new Set([einheitsBox, giebelGeo, traufeGeo]);
 
   const gruppen = new Map();          // id → THREE.Group
-  const animationen = [];
+  const animationen = erstelleAnimationsliste();
   let etiketten = [];
   let etikettenAn = true;
   const ebenen = { bauten: true, prozess: true };
@@ -219,7 +220,7 @@ export function erstelleModellAnsicht(buehne) {
 
   function zeige(modell, opt = {}) {
     const uebergang = !!opt.uebergang;
-    if (!uebergang) { gruppen.forEach(entsorge); gruppen.clear(); animationen.length = 0; flaechenZaehler = 0; }
+    if (!uebergang) { animationen.leere(); gruppen.forEach(entsorge); gruppen.clear(); flaechenZaehler = 0; }
     // Teile nach Gruppe sortieren
     const neu = new Map(), leitbildJe = new Map();
     const id = t => t.gruppe ?? '_';
@@ -236,7 +237,7 @@ export function erstelleModellAnsicht(buehne) {
     for (const [gid, g] of gruppen) {
       if (neu.has(gid)) continue;
       gruppen.delete(gid);
-      if (uebergang) animationen.push({ g, von: g.scale.y, nach: 0.001, start: jetzt, dauer: 900, ende: () => entsorge(g) });
+      if (uebergang) animationen.sinken(g, jetzt, 900, () => entsorge(g), g.scale.y);
       else entsorge(g);
     }
     // neue Gruppen wachsen
@@ -245,7 +246,7 @@ export function erstelleModellAnsicht(buehne) {
       const g = baueGruppe(gid, teile, leitbildJe.get(gid) ?? null);
       gruppen.set(gid, g);
       szene.add(g);
-      if (uebergang) { g.scale.y = 0.001; animationen.push({ g, von: 0.001, nach: 1, start: jetzt + 450, dauer: 1100 }); }
+      if (uebergang) { g.scale.y = 0.001; animationen.wachsen(g, jetzt + 450, 1100); }
     }
     hebeHervor(hervor);
     // Beschriftungen
@@ -331,11 +332,7 @@ export function erstelleModellAnsicht(buehne) {
 
   const glatt = t => t * t * (3 - 2 * t);
   renderer.setAnimationLoop(now => {
-    for (let i = animationen.length - 1; i >= 0; i--) {
-      const a = animationen[i], t = Math.min(1, Math.max(0, (now - a.start) / a.dauer));
-      a.g.scale.y = a.von + (a.nach - a.von) * glatt(t);
-      if (t >= 1) { animationen.splice(i, 1); a.ende?.(); }
-    }
+    animationen.schritt(now, (g, wert) => { g.scale.y = wert; });
     if (kameraFahrt) {
       const t = Math.min(1, (now - kameraFahrt.start) / kameraFahrt.dauer), s = glatt(t);
       steuerung.target.lerpVectors(kameraFahrt.vonZiel, kameraFahrt.nachZiel, s);
@@ -354,6 +351,7 @@ export function erstelleModellAnsicht(buehne) {
     zerstoere() {
       renderer.setAnimationLoop(null);
       beobachter.disconnect();
+      animationen.leere();
       gruppen.forEach(entsorge); gruppen.clear();
       etiketten.forEach(e => e.el.remove());
       steuerung.dispose();

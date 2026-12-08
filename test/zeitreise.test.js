@@ -35,3 +35,24 @@ test('vier Ausschnitte mit gültigen Karten, Aufträgen und Selbstkontrolle', ()
     assert.ok(a.lonlat[0] > 6.7 && a.lonlat[0] < 7.1 && a.lonlat[1] > 50.85 && a.lonlat[1] < 51.05, a.id);
   }
 });
+
+import { ladeHinweis } from '../js/zeitreise.js';
+
+test('ladeHinweis: langsames Laden wird nach der Wartezeit gemeldet, mit Server', () => {
+  const h = ladeHinweis({ offen: 2, fehler: [], langsam: true });
+  assert.match(h.text, /lädt langsam/);
+  assert.match(h.text, /www\.wms\.nrw\.de/);
+  assert.equal(h.warnung, true);
+});
+
+test('ladeHinweis: zwei Ausfälle werden beide genannt', () => {
+  const h = ladeHinweis({ offen: 0, fehler: ['Tranchot-Karte', 'Luftbild'], langsam: false });
+  assert.match(h.text, /Tranchot-Karte/);
+  assert.match(h.text, /Luftbild/);
+  assert.equal(h.warnung, true);
+});
+
+test('ladeHinweis: während des Ladens neutral, danach leer', () => {
+  assert.deepEqual(ladeHinweis({ offen: 2, fehler: [], langsam: false }), { text: 'Karten werden geladen …', warnung: false });
+  assert.deepEqual(ladeHinweis({ offen: 0, fehler: [], langsam: false }), { text: '', warnung: false });
+});

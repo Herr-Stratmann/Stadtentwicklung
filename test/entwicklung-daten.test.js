@@ -35,3 +35,10 @@ test('echte Daten sind gültig, jedes Merkmal hat eine Quelle', () => {
   assert.deepEqual(pruefeEntwicklung({ HALTE, LEITBILDER, LEITBILD_MERKMALE }), []);
   for (const m of LEITBILD_MERKMALE) assert.ok(m.quelle.length > 3, m.id);
 });
+
+test('Charta von Athen: nennt das tatsächliche Erscheinungsjahr 1943 neben der Diercke-Angabe', async () => {
+  const { LEITBILDER } = await import('../daten/entwicklung.js');
+  const c = LEITBILDER.find(l => l.id === 'charta_athen');
+  assert.match(c.hinweis, /1943/);
+  assert.match(c.idee, /1943/);
+});
