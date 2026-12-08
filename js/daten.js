@@ -42,3 +42,14 @@ export function pruefeDaten({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }) {
   }
   return fehler;
 }
+
+// Prüft die Daten der Ansicht „Entwicklung“.
+export function pruefeEntwicklung({ HALTE, LEITBILDER, LEITBILD_MERKMALE }) {
+  const fehler = [];
+  const merkmale = new Set(LEITBILD_MERKMALE.map(m => m.id));
+  const leitbilder = new Set(LEITBILDER.map(l => l.id));
+  for (const l of LEITBILDER) for (const m of l.merkmale) if (!merkmale.has(m)) fehler.push(`Leitbild ${l.id}: unbekanntes Merkmal ${m}`);
+  for (const h of HALTE) for (const l of h.leitbilder) if (!leitbilder.has(l)) fehler.push(`Halt ${h.id}: unbekanntes Leitbild ${l}`);
+  for (let i = 1; i < HALTE.length; i++) if (HALTE[i].jahr <= HALTE[i - 1].jahr) fehler.push(`Halt ${HALTE[i].id}: Jahr nicht steigend`);
+  return fehler;
+}
