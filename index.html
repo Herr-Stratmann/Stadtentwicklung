@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadtentstehung in Europa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230a2540%27/%3E%3Ccircle cx=%278%27 cy=%278%27 r=%274%27 fill=%27%23f2b705%27/%3E%3C/svg%3E">
+<meta name="description" content="Lernseite für den Geographie-Leistungskurs: Entstehungsepochen europäischer Städte erarbeiten, Lagetypen zuordnen und Live-Luftbilder einer Epoche zuordnen.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="kopf">
+  <h1>Städte in Europa – Entstehung</h1>
+  <p>Verschiedene Städte entstanden zu verschiedenen Zeiten und aus verschiedenen Gründen. Wie sich <em>eine</em> Stadt im Lauf der Zeit verändert, folgt unter „Entwicklung“.</p>
+  <nav class="reiter" aria-label="Ansicht">
+    <button class="aktiv-entstehung" aria-current="page">Entstehung</button>
+    <button class="entwicklung" id="knopf-entwicklung">Entwicklung (folgt)</button>
+  </nav>
+</header>
+
+<nav class="module" aria-label="Module">
+  <button data-modul="epochen" aria-pressed="true">1 Epochen</button>
+  <button data-modul="lage" aria-pressed="false">2 Lagetypen</button>
+  <button data-modul="quiz" aria-pressed="false">3 Luftbild-Quiz</button>
+  <button data-modul="ergebnisse" aria-pressed="false">Ergebnisse</button>
+  <button class="glossar-knopf" id="knopf-glossar">Fachbegriffe</button>
+</nav>
+
+<main>
+  <section id="epochen">
+    <div class="einleitung">
+      <h2>Epochen der Stadtentstehung</h2>
+      <p>Wähle eine Epoche. Die Karte zeigt Beispielstädte dieser Epoche, der Steckbrief ihre typischen Merkmale. Tippe auf eine Stadt, um ihren Kern im Schwarzplan und im Luftbild zu vergleichen.</p>
+    </div>
+    <div class="chips" id="epochen-filter" role="group" aria-label="Epoche wählen"></div>
+    <div class="zwei">
+      <div>
+        <div id="europakarte" class="karte-gross"></div>
+        <p class="kartenstatus" id="europakarte-status"></p>
+      </div>
+      <article class="tafel" id="steckbrief"></article>
+    </div>
+    <div class="tafel" id="beispiel" style="margin-top:16px" hidden></div>
+  </section>
+
+  <section id="lage" hidden>
+    <div class="einleitung">
+      <h2>Lagetypen: Warum gerade hier?</h2>
+      <p>Städte entstanden an Orten mit besonderen Vorzügen (D 184 M5). <strong>Lagebedingt</strong> sind natürliche Vorteile wie eine Furt, eine Bucht oder Rohstoffe, <strong>funktional</strong> Vorteile wie die Kreuzung von Handelswegen oder leichte Verteidigung. „Lagetypen“ ist hier ein Arbeitsbegriff.</p>
+    </div>
+    <div class="chips" id="lage-staedte" role="group" aria-label="Stadt wählen"></div>
+    <div class="zwei">
+      <div>
+        <div id="lagekarte" class="karte-gross"></div>
+        <p class="kartenstatus" id="lagekarte-status"></p>
+      </div>
+      <div class="tafel" id="lage-aufgabe"></div>
+    </div>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="einleitung">
+      <h2>Luftbild-Quiz: Aus welcher Epoche stammt dieser Ausschnitt?</h2>
+      <p>Jede Aufgabe startet im Luftbild. Kommst du nicht weiter, schalte auf Karte und zuletzt auf Schwarzplan um.</p>
+    </div>
+    <div class="chips" id="stufen" role="group" aria-label="Stufe wählen"></div>
+    <div class="zwei">
+      <div class="klebt">
+        <div id="quizkarte" class="karte-gross"></div>
+        <p class="kartenstatus" id="quizkarte-status" aria-live="polite"></p>
+        <div class="zeile">
+          <button id="knopf-hilfe">Hilfe: Karte</button>
+          <span class="leise" id="ansicht-anzeige"></span>
+        </div>
+      </div>
+      <div class="tafel" id="quiz-tafel"></div>
+    </div>
+  </section>
+
+  <section id="ergebnisse" hidden>
+    <div class="einleitung">
+      <h2>Meine Ergebnisse</h2>
+      <p>Kopiere deine Ergebnisse in dein Dossier (OneNote) oder drucke sie. Die Seite speichert nichts; nach dem Neuladen ist alles leer.</p>
+    </div>
+    <div class="zeile nicht-drucken">
+      <button class="primaer" id="knopf-kopieren">Ergebnisse kopieren</button>
+      <button id="knopf-drucken">Drucken</button>
+      <span class="leise" id="kopier-status" aria-live="polite"></span>
+    </div>
+    <pre class="tafel" id="sicherung-text" style="white-space:pre-wrap;font:inherit;margin-top:12px"></pre>
+  </section>
+</main>
+
+<dialog id="glossar">
+  <div class="dialog-kopf"><strong>Fachbegriffe</strong><button id="glossar-zu">Schließen</button></div>
+  <div class="dialog-inhalt"><dl id="glossar-liste"></dl></div>
+</dialog>
+
+<dialog id="entwicklung-hinweis">
+  <div class="dialog-kopf"><strong>Entwicklung</strong><button id="entwicklung-zu">Schließen</button></div>
+  <div class="dialog-inhalt"><p>Hier entsteht der zweite Teil: die Entwicklung <em>einer</em> Stadt (Köln) über Phasen, Leitbilder und Prozesse – von der Römerstadt bis zur nachhaltigen Stadtentwicklung (D 186–189).</p></div>
+</dialog>
+
+<footer>
+  <p><strong>Quellen der Karten:</strong> Luftbilder: Esri, Maxar, Earthstar Geographics; Ersatz: Land NRW (dl-de/zero-2-0), IGN España (PNOA, CC BY 4.0), IGN France (Licence Ouverte). Karte und Schwarzplan: © OpenStreetMap-Mitwirkende, OpenFreeMap. Grundriss-Schemata: eigene Zeichnungen.</p>
+  <p><strong>Fachliche Grundlage:</strong> Diercke Praxis Geographie, S. 184–189 (Seitenverweise „D 185 M6“ usw.). Mit „nicht aus Diercke“ markierte Merkmale sind Ergänzungen mit eigener Quelle. Keine Anmeldung, keine Speicherung von Daten; beim Laden der Karten wird die IP-Adresse an die Kartendienste übertragen.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

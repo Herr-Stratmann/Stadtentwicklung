@@ -1,0 +1,109 @@
+/* VOICE: sachlich, atlasartig, für Q1-LK-Selbstarbeit am iPad
+   IDEA: eine Atlastafel – Karte groß, daneben der Steckbrief wie eine Legende
+   PICTURE: die Live-Karte bzw. das Luftbild ist in jedem Modul das Bild
+   COLOUR: Tiefseeblau (Entstehung), Rostrot (Entwicklung), Signalgelb als Akzent
+   TYPE/LAYOUT: Systemschrift, große Tippziele, zwei Spalten ab 900 px, sonst gestapelt */
+:root {
+  color-scheme: light;
+  --tief: #0a2540; --tief2: #123a63; --rost: #a3431f; --akzent: #f2b705;
+  --bg: #f4f2ec; --karte: #ffffff; --ink: #1b1f24; --leise: #5b6470; --linie: #d9d4c7;
+  --gut: #1f7a3a; --schlecht: #b3261e;
+  --r: 10px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+h1, h2, h3 { line-height: 1.15; margin: 0 0 .4em; text-wrap: balance; }
+h2 { font-size: 26px; } h3 { font-size: 19px; }
+button { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid var(--linie); background: #fff; color: var(--ink); padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+button[disabled] { opacity: .45; cursor: not-allowed; }
+button.primaer { background: var(--tief); color: #fff; border-color: var(--tief); }
+textarea, select { font: inherit; font-size: 16px; width: 100%; padding: 10px; border: 1px solid var(--linie); border-radius: 8px; background: #fff; }
+a { color: var(--tief2); }
+.leise { color: var(--leise); font-size: 14px; }
+
+/* Kopf */
+.kopf { background: var(--tief); color: #fff; padding: 12px max(4vw, 16px) 0; }
+.kopf h1 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 600; margin-bottom: 4px; }
+.kopf p { margin: 0 0 10px; max-width: 90ch; color: #cfe0f2; font-size: 15px; }
+.reiter { display: flex; gap: 6px; flex-wrap: wrap; }
+.reiter button { border: 0; border-radius: 10px 10px 0 0; min-height: 48px; padding: 10px 18px; font-weight: 600; }
+.reiter .aktiv-entstehung { background: var(--bg); color: var(--tief); }
+.reiter .entwicklung { background: var(--rost); color: #fff; opacity: .85; }
+
+/* Modulleiste */
+.module { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linie); padding: 8px max(4vw, 16px); display: flex; gap: 6px; overflow-x: auto; }
+.module button { flex: none; }
+.module button[aria-pressed="true"] { background: var(--tief); color: #fff; border-color: var(--tief); }
+.module .glossar-knopf { margin-left: auto; }
+
+main { padding: 18px max(4vw, 16px) 40px; max-width: 1320px; margin: 0 auto; }
+section[hidden] { display: none; }
+section, #beispiel { scroll-margin-top: 72px; }
+.einleitung { max-width: 75ch; margin-bottom: 14px; }
+
+/* Raster */
+.zwei > .klebt { align-self: start; }
+@media (min-width: 900px) { .zwei > .klebt { position: sticky; top: 72px; } }
+.zwei { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .zwei { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.tafel { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 16px; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.chip { border-radius: 999px; padding: 8px 14px; }
+.chip[aria-pressed="true"] { background: var(--tief); color: #fff; border-color: var(--tief); }
+.chip[disabled] { opacity: 1; cursor: default; }
+.chip.richtig { outline: 3px solid var(--gut); }
+.chip.falsch { outline: 3px dashed var(--schlecht); }
+.chip.fehlt { outline: 3px dotted var(--gut); }
+.gruppe-titel { font-size: 13px; color: var(--leise); margin: 8px 0 0; }
+
+/* Karten */
+.karte-rahmen { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: #e7e3d8; }
+.karte-gross { height: clamp(320px, 62vh, 620px); }
+.karte-mittel { height: clamp(260px, 40vh, 420px); }
+.karte-laedt { position: absolute; inset: auto 10px 10px auto; z-index: 5; background: rgba(10, 37, 64, .88); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 14px; pointer-events: none; }
+.karte-laedt[hidden] { display: none; }
+.kartenstatus { font-size: 14px; color: var(--leise); margin: 6px 0; min-height: 1.5em; }
+.kartenstatus.warnung { color: var(--schlecht); font-weight: 600; }
+.vergleich { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.vergleich figure { margin: 0; }
+.vergleich figcaption { font-size: 14px; color: var(--leise); margin-top: 4px; }
+.marker { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; background: var(--akzent); border: 3px solid var(--tief); box-shadow: 0 1px 4px #0006; }
+.marker.gewaehlt { background: #fff; transform: scale(1.25); }
+.marker-name { position: absolute; left: 26px; top: -2px; white-space: nowrap; font-size: 13px; font-weight: 600; background: #fffd; padding: 0 5px; border-radius: 4px; pointer-events: none; }
+
+/* Steckbrief */
+.schema { border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; max-width: 420px; }
+.schema svg { display: block; width: 100%; height: auto; }
+.merkmalliste { padding-left: 1.1em; margin: 6px 0; }
+.merkmalliste li { margin: 3px 0; }
+.etikett { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: #fdf0c4; color: #6b5200; margin-left: 4px; white-space: nowrap; }
+details { margin-top: 10px; border-top: 1px solid var(--linie); padding-top: 8px; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.auftrag { background: #eef3f8; border-left: 4px solid var(--tief2); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+
+/* Rückmeldung */
+.rueckmeldung { margin-top: 12px; padding: 12px; border-radius: 8px; background: #f6f6f2; border: 1px solid var(--linie); }
+.rueckmeldung .ok { color: var(--gut); font-weight: 700; }
+.rueckmeldung .nein { color: var(--schlecht); font-weight: 700; }
+.zeile { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+
+/* Glossar */
+dialog { border: 0; border-radius: var(--r); max-width: min(720px, 94vw); padding: 0; }
+dialog::backdrop { background: #0008; }
+.dialog-kopf { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--tief); color: #fff; }
+.dialog-inhalt { padding: 12px 18px 18px; max-height: 70vh; overflow: auto; }
+dl dt { font-weight: 700; margin-top: 10px; }
+dl dd { margin: 2px 0 0; }
+
+footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px; border-top: 1px solid var(--linie); max-width: 1320px; margin: 0 auto; }
+
+@media print {
+  .kopf, .module, footer, .nicht-drucken, section:not(#ergebnisse) { display: none !important; }
+  #ergebnisse { display: block !important; }
+  textarea { border: 0; height: auto; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

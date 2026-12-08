@@ -15,7 +15,9 @@ export const luftbildVerfuegbar = land => waehleLuftbildQuelle(land, sitzung.aus
 // ausschnitt: {zentrum:[lon,lat], zoom:{start,min,max}, grenzen:[[w,s],[o,n]]}
 // opt: {land, onStatus({ansicht, quelle, zustand}), interaktiv}
 export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
-  const melde = opt.onStatus ?? (() => {});
+  const roh = opt.onStatus ?? (() => {});
+  let luftbildAusgefallen = false;
+  const melde = st => roh({ ...st, luftbildAusgefallen: luftbildAusgefallen && st.ansicht !== 'luftbild' });
   const hinweis = document.createElement('div');
   hinweis.className = 'karte-laedt';
   hinweis.textContent = 'Karte lädt …';
@@ -30,6 +32,9 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     attributionControl: { compact: true }, interactive: opt.interaktiv !== false
   });
   map.touchZoomRotate.disableRotation();
+  // Nach dem ersten Layout und nach jedem Stilwechsel die Größe neu messen (iPad-Drehung, spät gesetzte Höhen).
+  requestAnimationFrame(() => map.resize());
+  map.on('styledata', () => map.resize());
   container.append(hinweis);
 
   let lauf = 0; // verhindert, dass alte Ladevorgänge neue überschreiben
@@ -41,13 +46,15 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     hinweis.hidden = false;
     hinweis.textContent = 'Karte lädt …';
     if (ziel !== 'luftbild') {
-      map.setStyle(baueStil(ziel));
+      map.setStyle(baueStil(ziel), { diff: false });
       melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'laedt' });
-      map.once('idle', () => { if (nr === lauf) { hinweis.hidden = true; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'bereit' }); } });
+      const langsam = setTimeout(() => { if (nr === lauf) { hinweis.textContent = 'Lädt langsam …'; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'langsam' }); } }, LADE_TIMEOUT_MS);
+      map.once('idle', () => { clearTimeout(langsam); if (nr === lauf) { hinweis.hidden = true; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'bereit' }); } });
       return;
     }
     const quelle = waehleLuftbildQuelle(opt.land, sitzung.ausgefallen);
     if (!quelle) {
+      luftbildAusgefallen = true;
       melde({ ansicht: 'luftbild', quelle: null, zustand: 'ausgefallen' });
       zeige('karte');
       return;
@@ -62,7 +69,7 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     };
     const beiDaten = e => { if (e.sourceId === 'luftbild' && e.tile) geladen++; };
     map.on('data', beiDaten);
-    map.setStyle(baueStil('luftbild', { quelle, esriKey: sitzung.esriKey }));
+    map.setStyle(baueStil('luftbild', { quelle, esriKey: sitzung.esriKey }), { diff: false });
     melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'laedt' });
     const timer = setTimeout(ausfall, LADE_TIMEOUT_MS);
     map.once('idle', () => {

@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { statusText } from '../js/dom.js';
+
+test('Ausfallhinweis bleibt auch beim Laden der Karte sichtbar', () => {
+  assert.match(statusText({ ansicht: 'karte', zustand: 'laedt', luftbildAusgefallen: true }), /Luftbild gerade nicht verfügbar/);
+});
+
+test('langsames Laden wird gemeldet', () => {
+  assert.match(statusText({ ansicht: 'karte', zustand: 'langsam' }), /lädt langsam/);
+});
+
+test('fertige Ansicht nennt die Quelle', () => {
+  assert.equal(statusText({ ansicht: 'luftbild', zustand: 'bereit', quelle: 'nrw' }), 'Luftbild (Quelle: Land NRW)');
+});
