@@ -118,7 +118,31 @@
       <article class="tafel" id="koeln-steckbrief"></article>
     </div>
   </section>
-  <section id="leitbilder" hidden><div class="einleitung"><h2>Städtebauliche Leitbilder</h2><p>Folgt.</p></div></section>
+  <section id="leitbilder" hidden>
+    <div class="einleitung">
+      <h2>Städtebauliche Leitbilder</h2>
+      <p>Leitbilder sind Vorstellungen davon, wie eine gute Stadt aussehen soll. Jedes Modell zeigt ein Leitbild in reiner, idealtypischer Form – keine reale Stadt. Die Kölner Beispiele findest du im Leitbild-Detektiv.</p>
+    </div>
+    <div class="chips" id="lb-wahl" role="group" aria-label="Leitbild wählen"></div>
+    <div class="zwei koeln-zwei">
+      <div class="koeln-links">
+        <div class="buehne3d buehne-koeln" id="lb-buehne" aria-label="3D-Modell des Leitbilds, mit Finger oder Maus drehbar"></div>
+        <div class="zeile modell-steuerung">
+          <span id="lb-stufen"></span>
+          <label class="leise">Draufsicht <input type="range" id="lb-kippen" min="0" max="100" value="40" aria-label="Blickwinkel"> Schräg</label>
+          <button class="chip" id="lb-etiketten" aria-pressed="true">Beschriftung</button>
+          <button class="chip" id="lb-zurueck">Ansicht zurücksetzen</button>
+        </div>
+      </div>
+      <article class="tafel" id="lb-steckbrief"></article>
+    </div>
+    <div class="tafel" style="margin-top:16px">
+      <div class="auftrag"><strong>Vergleichsauftrag:</strong> Ordne die Leitbilder in eine Zeitleiste ein. Zeige für zwei aufeinanderfolgende Leitbilder, wie das spätere auf Probleme des früheren reagiert (z. B. Großwohnsiedlung → behutsamer Stadtumbau).
+        <label class="notiz" for="lb-notiz"><span class="leise">Deine Notiz (wird in „Ergebnisse“ übernommen):</span></label>
+        <textarea id="lb-notiz" rows="4"></textarea>
+      </div>
+    </div>
+  </section>
   <section id="zeitreise" hidden>
     <div class="einleitung">
       <h2>Zeitreise: Karte damals – Luftbild heute</h2>

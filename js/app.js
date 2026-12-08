@@ -15,6 +15,7 @@ import { esc, $ } from './dom.js';
 import { routeAusHash } from './reiter.js';
 import { erstelleKoelnModul } from './ui-koeln.js';
 import { erstelleZeitreiseModul } from './ui-zeitreise.js';
+import { erstelleLeitbildModul } from './ui-leitbilder.js';
 import { AUSSCHNITTE } from '../daten/zeitreise.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 
@@ -35,7 +36,7 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul(daten, speicher),
-    koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: platzhalter(), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: platzhalter()
+    koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: platzhalter()
   };
   // Module, die auch ohne Kartenbibliothek laufen
   const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise']);
