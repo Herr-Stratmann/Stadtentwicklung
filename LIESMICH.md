@@ -8,21 +8,22 @@
 
 ## So kommt die Seite zu den SuS
 
-Die Seite muss auf einem Webspace liegen (Adresse mit `https://…`). Direkt aus Teams, OneDrive oder der Dateien-App lässt sie sich auf dem iPad nicht ausführen.
+**Adresse für die Klasse: https://herr-stratmann.github.io/Stadtentwicklung/**
 
-Möglichkeiten (eine reicht):
-1. **Schul- oder CJD-Webspace:** `index.html` in einen eigenen Ordner hochladen, z. B. `…/stadtentstehung/index.html`.
-2. **GitHub Pages (kostenlos):** neues öffentliches Repository anlegen, `index.html` hochladen, unter *Settings → Pages* „Deploy from branch“ wählen. Adresse: `https://<name>.github.io/<repository>/`.
-3. **Netlify Drop:** Ordner mit `index.html` auf app.netlify.com/drop ziehen.
+Die Seite liegt auf GitHub Pages im Repository `Herr-Stratmann/Stadtentwicklung`:
+- Zweig `main`: der Quellcode (ohne Schlüssel).
+- Zweig `gh-pages`: nur die fertige `index.html` (mit Schlüssel) – das ist die Seite, die ausgeliefert wird.
 
-Den Link dann in Teams oder OneNote an die Lerngruppe geben.
+Die Seite muss auf einem Webspace liegen (Adresse mit `https://…`). Direkt aus Teams, OneDrive oder der Dateien-App lässt sie sich auf dem iPad nicht ausführen. Statt GitHub Pages ginge auch der Schul- oder CJD-Webspace: `index.html` in einen eigenen Ordner hochladen (dann den Referrer des Schlüssels um diese Adresse ergänzen).
+
+**Seite aktualisieren:** `node build.mjs` baut `dist/index.html` (Schlüssel aus `local/schluessel.js`). Diese Datei auf dem Zweig `gh-pages` ersetzen (auf github.com: Zweig `gh-pages` wählen → `index.html` → Stift → neue Datei hochladen, oder per git). Nach 1–2 Minuten ist die neue Fassung online.
 
 ## Esri-Schlüssel einschränken (wichtig)
 
 Der Schlüssel steht im Seitentext und ist damit für jeden lesbar, der die Seite öffnet. Das ist bei Kartenschlüsseln üblich, aber er sollte eingeschränkt sein:
 - In ArcGIS (Developer credentials → API key) unter **Referrer** nur die Adresse eures Webspace eintragen, z. B. `https://<name>.github.io/*`.
 - Unter **Privileges** nur **Basemaps** erlauben.
-- Da der Schlüssel im Chat stand: bei Gelegenheit einen neuen erzeugen und mir geben (oder in `quellcode/local/schluessel.js` eintragen und neu bauen).
+- Der aktuelle Schlüssel (08.12.2026) ist bereits eingeschränkt. Einen neuen Schlüssel in `quellcode/local/schluessel.js` eintragen, neu bauen und `gh-pages` aktualisieren.
 
 Wenn der Schlüssel nicht funktioniert, läuft die Seite trotzdem: In NRW, Spanien und Frankreich springt sie automatisch auf die amtlichen Luftbilder, sonst auf Karte und Schwarzplan.
 
