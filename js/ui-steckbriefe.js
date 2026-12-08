@@ -83,9 +83,17 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
       <h3>Typische Merkmale im Grundriss${f ? ` – ${esc(f.name)}` : ''}</h3>
       <ul class="merkmalliste">${merkmalIds.map(id => `<li>${esc(merkmal[id].text)}${merkmal[id].ergaenzt ? '<span class="etikett">nicht aus Diercke</span>' : ''}</li>`).join('')}</ul>
       <p class="leise">Beleg: ${esc(e.quelle)}</p>
-      <div class="auftrag"><strong>Auftrag:</strong> Wähle eine Stadt ${f ? 'dieser Form' : 'dieser Epoche'} (Karte oder Liste). Vergleiche Schwarzplan und Luftbild mit dem Modell. Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.${e.formen ? ' Sieh dir danach alle Formen an: Was haben sie gemeinsam, worin unterscheiden sie sich?' : ''}</div>
-      <div class="chips" role="group" aria-label="Beispielstädte">${staedte.map(s =>
-        `<button class="chip" data-stadt="${esc(s.id)}" aria-pressed="${s.id === stadtId}">${esc(s.name)}</button>`).join('')}</div>`;
+      <div class="auftrag auftrag-schritte">
+        <strong>Auftrag</strong>
+        <ol>
+          <li><span class="schritt-titel">Wähle eine Beispielstadt ${f ? 'dieser Form' : 'dieser Epoche'}:</span> Tippe auf einen Namen (oder auf einen Punkt in der Europakarte).
+            <div class="chips stadtwahl" role="group" aria-label="Beispielstädte">${staedte.map(s =>
+              `<button class="chip stadt-knopf" data-stadt="${esc(s.id)}" aria-pressed="${s.id === stadtId}">${esc(s.name)} ›</button>`).join('')}</div></li>
+          <li>${stadtId ? 'Weiter unten siehst du' : 'Weiter unten erscheinen dann'} Schwarzplan und Luftbild der Stadt. Vergleiche sie mit dem ${modus === '3d' ? 'Modell' : 'Schema'} oben.</li>
+          <li>Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.</li>
+          ${e.formen ? '<li>Sieh dir danach auch die anderen Formen an: Was haben sie gemeinsam, worin unterscheiden sie sich?</li>' : ''}
+        </ol>
+      </div>`;
     zeige3d();
   }
 

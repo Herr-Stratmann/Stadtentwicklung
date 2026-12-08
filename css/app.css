@@ -95,6 +95,12 @@ section, #beispiel { scroll-margin-top: 72px; }
 details { margin-top: 10px; border-top: 1px solid var(--linie); padding-top: 8px; }
 summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .auftrag { background: #eef3f8; border-left: 4px solid var(--tief2); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+.auftrag-schritte ol { margin: 6px 0 0; padding-left: 22px; }
+.auftrag-schritte li { margin: 6px 0; }
+.schritt-titel { font-weight: 600; }
+.stadtwahl { margin: 8px 0 4px; }
+.stadt-knopf { background: #fff; border: 2px solid var(--tief2); font-weight: 600; }
+.stadt-knopf[aria-pressed="true"] { background: var(--tief2); color: #fff; }
 
 /* Rückmeldung */
 .rueckmeldung { margin-top: 12px; padding: 12px; border-radius: 8px; background: #f6f6f2; border: 1px solid var(--linie); }
