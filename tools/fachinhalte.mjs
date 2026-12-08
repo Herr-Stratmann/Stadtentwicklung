@@ -4,6 +4,8 @@ import { MERKMALE, LAGEFAKTOREN } from '../daten/merkmale.js';
 import { STAEDTE } from '../daten/staedte.js';
 import { AUFGABEN } from '../daten/aufgaben.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
+import { AUSSCHNITTE } from '../daten/zeitreise.js';
+import { DETEKTIV_AUFGABEN } from '../daten/detektiv.js';
 
 const stand = process.argv[2] ?? new Date().toISOString().slice(0, 10);
 const m = Object.fromEntries(MERKMALE.map(x => [x.id, x]));
@@ -49,4 +51,10 @@ aus.push('', '## Entwicklung: Halte „Köln im Wandel“', '', '| Halt | Dierck
 for (const h of HALTE) aus.push(zeile([`${h.jahr}: ${h.titel}`, h.abschnitt, h.text + (h.hinweis ? ` (Hinweis: ${h.hinweis})` : ''), h.spuren.join('; '), h.selbstkontrolle, h.beleg]));
 aus.push('', '## Entwicklung: Leitbilder', '', '| Leitbild | Zeit | Anlass und Idee | Merkmale | Beispiel | Kritik | Beleg |', '|---|---|---|---|---|---|---|');
 for (const l of LEITBILDER) aus.push(zeile([l.name, l.zeit + (l.hinweis ? ` (${l.hinweis})` : ''), `${l.anlass} ${l.idee}`, l.merkmale.map(id => lm[id].text).join('; '), `${l.beispiel.name}: ${l.beispiel.text}`, l.kritik, l.beleg]));
+aus.push('', '## Entwicklung: Zeitreise', '', '| Ausschnitt | Thema | Auftrag | Selbstkontrolle | Beleg |', '|---|---|---|---|---|');
+for (const a of AUSSCHNITTE) aus.push(zeile([a.name, a.thema, a.auftrag, a.selbstkontrolle, a.beleg]));
+const lbn = Object.fromEntries(LEITBILDER.map(x => [x.id, x.name]));
+aus.push('', '## Entwicklung: Leitbild-Detektiv', '', '| Stufe | Ort | Zulässige Leitbilder (mind.) | Tragende Merkmale | Ebenfalls zulässig | Begründung |', '|---|---|---|---|---|---|');
+for (const a of DETEKTIV_AUFGABEN) aus.push(zeile([a.stufe, `${a.ort} (${a.datum})`, `${a.leitbilder.zulaessig.map(x => lbn[x]).join(', ')} (${a.leitbilder.mindestens})`, a.merkmale.tragend.map(id => lm[id].text).join('; '), a.merkmale.zulaessig.map(id => lm[id].text).join('; ') || '–', a.begruendung]));
+aus.push('');
 process.stdout.write(aus.join('\n'));

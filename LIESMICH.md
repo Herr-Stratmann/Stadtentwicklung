@@ -1,4 +1,4 @@
-# Stadtentstehung in Europa – Webseite (Bau 1)
+# Städte in Europa – Entstehung und Entwicklung (Webseite)
 
 ## Was liegt in diesem Ordner?
 
@@ -32,7 +32,18 @@ Wenn der Schlüssel nicht funktioniert, läuft die Seite trotzdem: In NRW, Spani
 2. Epoche „Hochmittelalter“ → „Lübeck“ antippen: Schwarzplan und Luftbild erscheinen nebeneinander.
 3. „3 Luftbild-Quiz“: Luftbild lädt; „Hilfe: Karte“ und „Hilfe: Schwarzplan“ antippen; eine Antwort auswerten.
 4. „Ergebnisse“ → „Ergebnisse kopieren“ → in OneNote einfügen.
-5. Unter der Karte steht, welche Quelle gerade geladen ist. Bleibt dort „lädt langsam“ stehen, blockiert vermutlich der Schulfilter einen der Dienste. Diese Adressen müssen erreichbar sein: `cdn.jsdelivr.net`, `ibasemaps-api.arcgis.com`, `tiles.openfreemap.org`, `www.wms.nrw.de`, `www.ign.es`, `data.geopf.fr`.
+5. Reiter „Entwicklung“ → „1 Köln im Wandel“: Das 3D-Modell erscheint; „Film starten“ und zweimal „Weiter“ antippen.
+6. „3 Zeitreise“: historische Karte und Luftbild erscheinen; den Griff im Bild hin und her ziehen.
+7. „4 Leitbild-Detektiv“: Luftbild lädt; eine Antwort auswerten.
+8. Unter den Karten steht, welche Quelle gerade geladen ist. Bleibt dort „lädt langsam“ stehen, blockiert vermutlich der Schulfilter einen der Dienste. Diese Adressen müssen erreichbar sein: `cdn.jsdelivr.net`, `ibasemaps-api.arcgis.com`, `tiles.openfreemap.org`, `www.wms.nrw.de`, `www.ign.es`, `data.geopf.fr`.
+
+## Ansicht „Entwicklung“ (Bau 2)
+
+- **Köln im Wandel:** eigenes, stark vereinfachtes 3D-Modell der Kölner Innenstadt mit acht Halten nach der Zeitleiste in Diercke S. 186–189. Film-Modus mit Impulsfragen, Ebenen „Leitbild hervorheben“, „Prozesse“, „Gebäude“.
+- **Leitbilder:** sieben idealtypische 3D-Modelle (Gartenstadt 1898 bis nachhaltige Stadtentwicklung) mit Steckbrief und Sprung in den Detektiv.
+- **Zeitreise:** feste Bildausschnitte aus den historischen Karten von Geobasis NRW (Tranchot 1801–1828, Uraufnahme 1836–1850, Neuaufnahme 1891–1912) gegen das heutige Luftbild (DOP NRW), Datenlizenz Deutschland – Zero – 2.0. Benötigt `www.wms.nrw.de`.
+- **Leitbild-Detektiv:** Live-Luftbild wie das Quiz, sieben Fälle (Köln, Essen, Bielefeld-Sennestadt). Die Ausschnitte bitte vor dem Einsatz einmal durchklicken.
+- Notizen aus allen Modulen landen unter „Ergebnisse“.
 
 ## Inhalte ändern
 
