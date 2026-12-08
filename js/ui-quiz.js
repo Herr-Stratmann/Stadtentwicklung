@@ -1,6 +1,6 @@
 // Modul 3: Luftbild-Quiz mit Hilfestufen Luftbild → Karte → Schwarzplan.
 import { zeigeKarte } from './karte.js';
-import { naechsteHilfe, kannAuswerten, antworte, nochmal, merkmalGruppen } from './quiz.js';
+import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, merkmalGruppen } from './quiz.js';
 import { esc, $, ANSICHT_NAMEN, statusText } from './dom.js';
 
 export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, speicher) {
@@ -27,7 +27,7 @@ export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, spei
   }
 
   function hilfeKnopf() {
-    const naechste = karte ? naechsteHilfe(karte.ansicht) : null;
+    const naechste = karte ? naechsteHilfe(karte.ansicht, antwort.hilfen) : null;
     const k = $('knopf-hilfe');
     k.disabled = !naechste;
     k.textContent = naechste ? `Hilfe: ${ANSICHT_NAMEN[naechste]}` : 'Alle Hilfen genutzt';
@@ -88,7 +88,7 @@ export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, spei
     const a = aufgabe();
     const status = $('quizkarte-status');
     karte = zeigeKarte($('quizkarte'), a, 'luftbild', {
-      land: stadt[a.stadtId].land,
+      land: stadt[a.stadtId].land, ersatzAnsicht: ERSATZ_BEI_LUFTBILDAUSFALL,
       onStatus: st => {
         status.textContent = statusText(st, { quelleVerbergen: true });
         status.className = 'kartenstatus' + (st.zustand === 'ausgefallen' || st.luftbildAusgefallen ? ' warnung' : '');
@@ -115,7 +115,7 @@ export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, spei
   });
 
   $('knopf-hilfe').addEventListener('click', () => {
-    const n = karte && naechsteHilfe(karte.ansicht);
+    const n = karte && naechsteHilfe(karte.ansicht, antwort.hilfen);
     if (n) karte.wechsleAnsicht(n);
   });
 

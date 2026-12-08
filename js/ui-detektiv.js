@@ -1,6 +1,6 @@
 // Modul „Leitbild-Detektiv“: wie das Luftbild-Quiz, aber Leitbilder statt Epochen (Quiz-Logik wiederverwendet).
 import { zeigeKarte } from './karte.js';
-import { naechsteHilfe, kannAuswerten, antworte, nochmal, neuerQuizZustand } from './quiz.js';
+import { naechsteHilfe, ERSATZ_BEI_LUFTBILDAUSFALL, kannAuswerten, antworte, nochmal, neuerQuizZustand } from './quiz.js';
 import { alsQuizAufgaben } from '../daten/detektiv.js';
 import { esc, $, ANSICHT_NAMEN, statusText } from './dom.js';
 
@@ -31,7 +31,7 @@ export function erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_
   }
 
   function hilfeKnopf() {
-    const naechste = karte ? naechsteHilfe(karte.ansicht) : null;
+    const naechste = karte ? naechsteHilfe(karte.ansicht, antwort.hilfen) : null;
     const k = $('dt-hilfe');
     k.disabled = !naechste;
     k.textContent = naechste ? `Hilfe: ${ANSICHT_NAMEN[naechste]}` : 'Alle Hilfen genutzt';
@@ -92,7 +92,7 @@ export function erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_
     const a = aufgabe();
     const status = $('dt-status');
     karte = zeigeKarte($('dt-karte'), a, 'luftbild', {
-      land: a.land,
+      land: a.land, ersatzAnsicht: ERSATZ_BEI_LUFTBILDAUSFALL,
       onStatus: st => {
         status.textContent = statusText(st, { quelleVerbergen: true });
         status.className = 'kartenstatus' + (st.zustand === 'ausgefallen' || st.luftbildAusgefallen ? ' warnung' : '');
@@ -119,7 +119,7 @@ export function erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_
   });
 
   $('dt-hilfe').addEventListener('click', () => {
-    const n = karte && naechsteHilfe(karte.ansicht);
+    const n = karte && naechsteHilfe(karte.ansicht, antwort.hilfen);
     if (n) karte.wechsleAnsicht(n);
   });
 
@@ -155,13 +155,6 @@ export function erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_
   zeichneTafel();
 
   return {
-    vorbereite() {
-      if (speicher.detektivWahl) {
-        const ziel = AUFGABEN.find(a => a.epochen.zulaessig.includes(speicher.detektivWahl));
-        speicher.detektivWahl = null;
-        if (ziel) { stufe = ziel.stufe; index = aufgabenDerStufe().indexOf(ziel); karte?.zerstoere(); karte = null; antwort = { epochen: [], merkmale: [], hilfen: [] }; zeichneStufen(); zeichneTafel(); }
-      }
-    },
     zeige() { if (!karte) { antwort.hilfen = []; neueKarte(); } },
     verberge() { karte?.zerstoere(); karte = null; }
   };

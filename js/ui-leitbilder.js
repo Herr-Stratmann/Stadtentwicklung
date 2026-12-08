@@ -28,7 +28,7 @@ export function erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speiche
       <ul class="merkmalliste">${l.merkmale.map(id => `<li>${esc(merkmal[id].text)}</li>`).join('')}</ul>
       <h3>Beispiel: ${esc(l.beispiel.name)}</h3>
       <p>${esc(l.beispiel.text)}</p>
-      <p><button class="chip stadt-knopf" data-detektiv="${esc(l.id)}">Im Leitbild-Detektiv suchen ›</button></p>
+      <p><button class="chip stadt-knopf" data-detektiv>Leitbilder im Luftbild erkennen: Leitbild-Detektiv ›</button></p>
       <p><strong>Probleme und Kritik:</strong> ${esc(l.kritik)}</p>
       <p class="leise">Modell: eigene, idealtypische Darstellung. Beleg: ${esc(l.beleg)}</p>`;
   }
@@ -50,7 +50,7 @@ export function erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speiche
   $('lb-kippen').addEventListener('input', ev => ansicht?.kippe(+ev.target.value));
   $('lb-etiketten').addEventListener('click', ev => { const an = ev.currentTarget.getAttribute('aria-pressed') !== 'true'; ev.currentTarget.setAttribute('aria-pressed', String(an)); ansicht?.etiketten(an); });
   $('lb-zurueck').addEventListener('click', () => { $('lb-kippen').value = 40; ansicht?.kippe(40); ansicht?.zuruecksetzen(); });
-  $('lb-steckbrief').addEventListener('click', ev => { const b = ev.target.closest('[data-detektiv]'); if (b) { speicher.detektivWahl = b.dataset.detektiv; speicher.zuModul('detektiv'); } });
+  $('lb-steckbrief').addEventListener('click', ev => { const b = ev.target.closest('[data-detektiv]'); if (b) speicher.zuModul('detektiv'); });
   $('lb-notiz').addEventListener('input', ev => { speicher.entwicklung.notizen.leitbilder = ev.target.value; });
 
   zeichneWahl();

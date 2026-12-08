@@ -13,7 +13,7 @@ export function setzeEsriKey(key) {
 export const luftbildVerfuegbar = land => waehleLuftbildQuelle(land, sitzung.ausgefallen) !== null;
 
 // ausschnitt: {zentrum:[lon,lat], zoom:{start,min,max}, grenzen:[[w,s],[o,n]]}
-// opt: {land, onStatus({ansicht, quelle, zustand}), interaktiv}
+// opt: {land, onStatus({ansicht, quelle, zustand}), interaktiv, ersatzAnsicht (bei Luftbild-Ausfall, Standard 'karte')}
 export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
   const roh = opt.onStatus ?? (() => {});
   let luftbildAusgefallen = false;
@@ -77,7 +77,7 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     if (!quelle) {
       luftbildAusgefallen = true;
       melde({ ansicht: 'luftbild', quelle: null, zustand: 'ausgefallen' });
-      zeige('karte');
+      zeige(opt.ersatzAnsicht ?? 'karte');
       return;
     }
     let geladen = 0;

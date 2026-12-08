@@ -89,3 +89,15 @@ test('jedes Merkmal steht in genau einer Auswahlgruppe des Quiz', () => {
   assert.equal(ids.length, new Set(ids).size);
   assert.deepEqual([...ids].sort(), MERKMALE.map(m => m.id).sort());
 });
+
+test('naechsteHilfe: nach Luftbild-Ausfall (Start im Schwarzplan) bleibt die Karte als Hilfe', async () => {
+  const { naechsteHilfe } = await import('../js/quiz.js');
+  assert.equal(naechsteHilfe('schwarzplan', ['schwarzplan']), 'karte');
+  assert.equal(naechsteHilfe('karte', ['schwarzplan', 'karte']), null);
+  assert.equal(naechsteHilfe('schwarzplan', ['luftbild', 'schwarzplan']), 'karte');
+});
+
+test('Quiz und Detektiv: bei Luftbild-Ausfall zuerst der unbeschriftete Schwarzplan', async () => {
+  const { ERSATZ_BEI_LUFTBILDAUSFALL } = await import('../js/quiz.js');
+  assert.equal(ERSATZ_BEI_LUFTBILDAUSFALL, 'schwarzplan');
+});

@@ -1,10 +1,14 @@
 // Quizlogik: reine Funktionen, Zustand wird nie verändert, sondern neu erzeugt.
 export const HILFE_REIHENFOLGE = ['luftbild', 'karte', 'schwarzplan'];
 
-export function naechsteHilfe(aktuell) {
-  const i = HILFE_REIHENFOLGE.indexOf(aktuell);
-  return i >= 0 && i < HILFE_REIHENFOLGE.length - 1 ? HILFE_REIHENFOLGE[i + 1] : null;
+// Nächste Hilfe: die erste Ansicht nach dem Luftbild, die noch nicht genutzt wurde.
+// genutzt fehlt → alles bis zur aktuellen Ansicht gilt als genutzt (normale Reihenfolge).
+export function naechsteHilfe(aktuell, genutzt = HILFE_REIHENFOLGE.slice(0, HILFE_REIHENFOLGE.indexOf(aktuell) + 1)) {
+  return HILFE_REIHENFOLGE.slice(1).find(a => a !== aktuell && !genutzt.includes(a)) ?? null;
 }
+
+// Fällt das Luftbild aus, zeigen Quiz und Detektiv zuerst den Schwarzplan: Die Karte hätte Ortsnamen und verriete die Lösung.
+export const ERSATZ_BEI_LUFTBILDAUSFALL = 'schwarzplan';
 
 export const kannAuswerten = antwort => (antwort?.epochen?.length ?? 0) > 0;
 
