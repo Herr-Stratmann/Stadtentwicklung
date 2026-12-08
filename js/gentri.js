@@ -95,3 +95,14 @@ export function bewegungZeigen(alt, neu) {
 
 // Abspielen hält am Ende jeder Phase (kurz vor der Grenze); von dort geht es bis zum Ende der nächsten.
 export const naechsterHalt = t => Math.min(5, Math.floor(t + 0.01) + 1);
+
+// Entwicklung jeder Gruppe in Phase k (0–4) – für die Einblendung des Modells im Viertel.
+// Grundlage: Anteile an Anfang und Ende der Phase (mit Eingriffen), Angabe ohne Zahlen.
+export function trendsInPhase(k, schalter = {}) {
+  const a = anteile(k, schalter), b = anteile(k + 1, schalter);
+  return Object.fromEntries(GRUPPEN_IDS.map(g => {
+    const d = (b[g] - a[g]) * 100;
+    const [pfeil, text] = d > 10 ? ['↑↑', 'stark steigend'] : d > 2 ? ['↑', 'steigend'] : d < -10 ? ['↓↓', 'stark sinkend'] : d < -2 ? ['↓', 'sinkend'] : ['→', 'etwa gleich'];
+    return [g, { pfeil, text }];
+  }));
+}

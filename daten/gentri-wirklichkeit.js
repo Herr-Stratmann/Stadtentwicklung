@@ -40,6 +40,9 @@ export const BEOBACHTUNGEN = [
   { id: 'mieten', text: 'Kaum noch günstige Wohnungen, sehr hohe Mieten', phasen: [5] }
 ];
 
+// Feste, gemischte Anzeigereihenfolge der Beobachtungen (nicht nach Phase sortiert)
+export const BEOBACHTUNG_REIHENFOLGE = ['galerien', 'leerstand', 'mieten', 'cafes', 'laeden', 'geruest', 'ateliers', 'spezial', 'eigentum', 'dachausbau'];
+
 export const KRITIK = [
   { titel: 'Keine feste Abfolge', text: 'Reale Viertel durchlaufen die Phasen nicht zwingend vollständig oder in dieser Reihenfolge; ein Viertel kann in einer Phase stehen bleiben, Teile eines Stadtteils können in verschiedenen Phasen sein.' },
   { titel: 'Forschungsstand', text: 'Schütz/Diller (2024, Erdkunde 78) prüfen das Phasenmodell des doppelten Invasions-Sukzessions-Zyklus: empirisch höchstens teilweise bestätigt, für die Schule aber als Denkmodell wertvoll. Kritik: genaue Anteile auf der y-Achse, starre Gruppen, fehlende Angebotsseite.' },

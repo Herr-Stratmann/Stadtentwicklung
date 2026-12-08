@@ -38,3 +38,23 @@ test('In-Situ-Rückmeldung: Grundmodell ist keine In-Situ-Kurve, gehaltene Pioni
   assert.equal(frueh.ok, false);
   assert.ok(frueh.hinweise.some(h => /Phase III/.test(h)));
 });
+
+test('Trends je Phase (für „Modell einblenden“): Richtung und Stärke wie in M3', async () => {
+  const { trendsInPhase } = await import('../js/gentri.js');
+  const p2 = trendsInPhase(1, {});
+  assert.equal(p2.untere.pfeil, '↓↓');
+  assert.equal(p2.pioniere.pfeil, '↑↑');
+  assert.equal(p2.gentrifier.pfeil, '→');
+  const p4 = trendsInPhase(3, {});
+  assert.equal(p4.gentrifier.pfeil, '↑↑');
+  assert.equal(p4.pioniere.pfeil, '↓↓');
+  assert.equal(trendsInPhase(0, {}).andere.pfeil, '↓');
+  assert.match(p2.pioniere.text, /stark/);
+});
+
+test('Kurvendiagramm hebt eine Gruppe hervor, die anderen treten zurück', () => {
+  const svg = kurvenSvg({ t: 1, hervor: 'pioniere' });
+  assert.match(svg, /data-kurve="pioniere"[^>]*stroke-width="5"/);
+  assert.match(svg, /data-kurve="untere"[^>]*opacity="0.25"/);
+  assert.doesNotMatch(kurvenSvg({ t: 1 }), /opacity="0.25"/);
+});

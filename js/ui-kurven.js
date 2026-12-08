@@ -1,6 +1,6 @@
-// Modul „Kurven (M3)“: Diagramm mit Zeitcursor (gekoppelt an das Viertel), Zeitband, Mietkurve,
+// Modul „Modell“ (M3): Diagramm mit Zeitcursor (gekoppelt an das Viertel), Zeitband, Mietkurve,
 // Lesehilfe mit Selbstkontrolle und Aufgabe 3 (In-Situ-Gentrifizierung zeichnen, dann aufdecken).
-import { esc, $ } from './dom.js';
+import { esc, $, mitFokus } from './dom.js';
 import { kurvenSvg, zeitbandSvg, mieteSvg, insituRueckmeldung, PUNKT_ZEITEN } from './kurvensvg.js';
 import { kurvenwert, phaseAus } from './gentri.js';
 import { HAEUSER } from './modelle/viertel.js';
@@ -79,7 +79,7 @@ export function erstelleKurvenModul(speicher) {
   });
   $('gk-insitu').addEventListener('click', ev => {
     const w = ev.target.closest('[data-waehle]'), s = ev.target.closest('[data-schiebe]');
-    if (w) { insitu().gewaehlt = +w.dataset.waehle; zeichneDiagramm(); zeichneAufgabe(); }
+    if (w) { insitu().gewaehlt = +w.dataset.waehle; zeichneDiagramm(); mitFokus($('gk-insitu'), zeichneAufgabe); }
     else if (s) verschiebe(+s.dataset.schiebe);
     else if (ev.target.closest('[data-zuruecksetzen]')) { insitu().punkte = PUNKT_ZEITEN.map(x => Math.round(kurvenwert('pioniere', x))); zeichneDiagramm(); }
     else if (ev.target.closest('#gk-aufdecken')) { insitu().aufgedeckt = true; g().insituFrei = true; zeichneDiagramm(); zeichneAufgabe(); }

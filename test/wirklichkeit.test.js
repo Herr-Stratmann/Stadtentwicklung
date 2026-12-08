@@ -28,3 +28,10 @@ test('Modelltest: mindestens zwei Beobachtungen, Phase mit den meisten Treffern,
   const misch = modelltest(['leerstand', 'spezial']);
   assert.match(misch.text, /mehreren Phasen/);
 });
+
+test('Beobachtungen werden gemischt angezeigt, nicht nach Phase sortiert', async () => {
+  const { BEOBACHTUNG_REIHENFOLGE } = await import('../daten/gentri-wirklichkeit.js');
+  assert.deepEqual([...BEOBACHTUNG_REIHENFOLGE].sort(), BEOBACHTUNGEN.map(b => b.id).sort());
+  const phasen = BEOBACHTUNG_REIHENFOLGE.map(id => BEOBACHTUNGEN.find(b => b.id === id).phasen[0]);
+  assert.notDeepEqual(phasen, [...phasen].sort((a, b) => a - b));
+});

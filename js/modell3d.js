@@ -8,8 +8,16 @@ import { erstelleAnimationsliste } from './animationen.js';
 import { verteileEtiketten } from './etiketten.js';
 const FARBE = { weg: '#efe7d6', mauer: '#a59d8f', baum: '#5f8f4e', pfeil: '#d9822b', hervor: '#c0392b' };
 
+// Ergebnis wird gemerkt und der Testkontext sofort freigegeben (Safari erlaubt nur wenige WebGL-Kontexte).
+let webglErgebnis = null;
 export function webglMoeglich() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+  if (webglErgebnis !== null) return webglErgebnis;
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    webglErgebnis = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { webglErgebnis = false; }
+  return webglErgebnis;
 }
 
 export function erstelleModellAnsicht(buehne) {

@@ -1,6 +1,6 @@
 // Modul „Lebendiges Diagramm“: 16 Karten (Menschen und Akteure) nach Gruppe, Phase und Bewegung ordnen,
 // prüfen, richtig gelegte Personen im 3D-Viertel zeigen; Druckvorlage ohne Lösungen.
-import { esc, $ } from './dom.js';
+import { esc, $, mitFokus } from './dom.js';
 import { LD_KARTEN, LD_GRUPPEN, LD_BEWEGUNG, LD_REIHENFOLGE } from '../daten/ld-karten.js';
 
 const ANZEIGE = LD_REIHENFOLGE.map(id => LD_KARTEN.find(k => k.id === id));
@@ -26,8 +26,9 @@ export function erstelleLdModul(speicher) {
     <div class="ld-karten" id="ld-karten"></div>
     <div id="ld-druck" class="nur-druck"></div>`;
 
-  function chips(karte, art, werte, gewaehlt) {
-    return `<div class="chips ld-wahl" role="group" aria-label="${art}">${werte.map(([id, text]) =>
+  const ART_NAME = { gruppe: 'Gruppe', phase: 'Phase', bewegung: 'Bewegung' };
+  function chips(karte, art, werte, gewaehlt, name) {
+    return `<div class="chips ld-wahl" role="group" aria-label="${ART_NAME[art]}: ${esc(name)}">${werte.map(([id, text]) =>
       `<button class="chip" data-karte="${esc(karte)}" data-art="${art}" data-wert="${esc(id)}" aria-pressed="${String(gewaehlt) === String(id)}">${esc(text)}</button>`).join('')}</div>`;
   }
 
@@ -38,11 +39,11 @@ export function erstelleLdModul(speicher) {
     return `<article class="ld-karte${r ? ' ' + r.status : ''}${k.irritation && r ? ' irritation' : ''}" id="ld-${k.id}">
       <h3>${esc(k.name)}</h3>
       <p class="ld-text">${esc(k.text)}</p>
-      <div class="ld-feld${merk('gruppe')}"><span class="leise">Gruppe</span>${chips(k.id, 'gruppe', LD_GRUPPEN, a.gruppe)}</div>
-      <div class="ld-feld${merk('phase')}"><span class="leise">Phase (M3)</span>${chips(k.id, 'phase', [1, 2, 3, 4, 5].map(n => [n, String(n)]), a.phase)}</div>
-      <div class="ld-feld${merk('bewegung')}"><span class="leise">Bewegung</span>${chips(k.id, 'bewegung', LD_BEWEGUNG, a.bewegung)}</div>
+      <div class="ld-feld${merk('gruppe')}"><span class="leise">Gruppe</span>${chips(k.id, 'gruppe', LD_GRUPPEN, a.gruppe, k.name)}</div>
+      <div class="ld-feld${merk('phase')}"><span class="leise">Phase (M3)</span>${chips(k.id, 'phase', [1, 2, 3, 4, 5].map(n => [n, String(n)]), a.phase, k.name)}</div>
+      <div class="ld-feld${merk('bewegung')}"><span class="leise">Bewegung</span>${chips(k.id, 'bewegung', LD_BEWEGUNG, a.bewegung, k.name)}</div>
       ${r ? `<div class="rueckmeldung ${r.status === 'richtig' ? 'gut' : 'hinweis'}"><strong>${STATUS[r.status]}</strong>${r.status === 'richtig' || r.status === 'teilweise' || r.status === 'falsch'
-        ? `<p>${esc(k.erklaerung)}</p>${r.status !== 'richtig' ? `<p class="leise">Lösung: ${k.gruppen.map(x => LD_GRUPPEN.find(y => y[0] === x)[1]).join(' oder ')} · Phase ${k.phasen.join(' oder ')} · ${k.bewegung.map(x => LD_BEWEGUNG.find(y => y[0] === x)[1]).join(' oder ')}</p>` : ''}${k.irritation ? '<p class="leise"><strong>Achtung, Irritationskarte:</strong> Sie zeigt eine Grenze des Modells.</p>' : ''}`
+        ? `<p>${esc(k.erklaerung)}</p>${r.status !== 'richtig' ? `<p class="leise">Lösung: ${esc(k.gruppen.map(x => LD_GRUPPEN.find(y => y[0] === x)?.[1] ?? x).join(' oder '))} · Phase ${esc(k.phasen.join(' oder '))} · ${esc(k.bewegung.map(x => LD_BEWEGUNG.find(y => y[0] === x)?.[1] ?? x).join(' oder '))}</p>` : ''}${k.irritation ? '<p class="leise"><strong>Achtung, Irritationskarte:</strong> Sie zeigt eine Grenze des Modells.</p>' : ''}`
         : '<p>Wähle Gruppe, Phase und Bewegung.</p>'}</div>` : ''}
     </article>`;
   }
@@ -62,11 +63,18 @@ export function erstelleLdModul(speicher) {
     const id = b.dataset.karte, a = (ld().antworten[id] ??= {});
     a[b.dataset.art] = b.dataset.art === 'phase' ? +b.dataset.wert : b.dataset.wert;
     delete ld().geprueft[id];
-    $('ld-' + id).outerHTML = karteHtml(LD_KARTEN.find(k => k.id === id));
+    mitFokus($('ld-karten'), () => { $('ld-' + id).outerHTML = karteHtml(LD_KARTEN.find(k => k.id === id)); });
     stand();
   });
-  $('ld-pruefen').addEventListener('click', () => { for (const k of LD_KARTEN) if (ld().antworten[k.id]) ld().geprueft[k.id] = true; zeichne(); });
-  $('ld-zuruecksetzen').addEventListener('click', () => { g().ld = {}; zeichne(); });
+  $('ld-pruefen').addEventListener('click', () => { for (const k of LD_KARTEN) if (ld().antworten[k.id]) ld().geprueft[k.id] = true; mitFokus($('ld-inhalt'), zeichne); });
+  // Zurücksetzen in zwei Schritten (kein Browser-Dialog): erster Tipp fragt nach, zweiter löscht
+  let rueckfrage = null;
+  $('ld-zuruecksetzen').addEventListener('click', ev => {
+    const b = ev.currentTarget;
+    if (!rueckfrage) { b.textContent = 'Wirklich alle 16 Karten leeren?'; b.classList.add('warnknopf'); rueckfrage = setTimeout(() => { rueckfrage = null; b.textContent = 'Zurücksetzen'; b.classList.remove('warnknopf'); }, 4000); return; }
+    clearTimeout(rueckfrage); rueckfrage = null; b.textContent = 'Zurücksetzen'; b.classList.remove('warnknopf');
+    g().ld = {}; zeichne();
+  });
   $('ld-viertel').addEventListener('change', ev => { g().ldImViertel = ev.target.checked; });
   $('ld-drucken').addEventListener('click', () => {
     $('ld-druck').innerHTML = `<h2>Lebendiges Diagramm – Rollenkarten</h2>

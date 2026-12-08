@@ -29,12 +29,13 @@ function raster(hoehe, unten) {
   return teile.join('');
 }
 
-export function kurvenSvg({ t = 0, insitu = false, zeichnung = null, zeigeInsitu = false, gewaehlterPunkt = null } = {}) {
+export function kurvenSvg({ t = 0, insitu = false, zeichnung = null, zeigeInsitu = false, gewaehlterPunkt = null, hervor = null } = {}) {
   const teile = [raster(Y1, true)];
   teile.push(`<line x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y1}" stroke="#333"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#333"/>`);
   teile.push(`<text class="y-achse" x="18" y="${(Y0 + Y1) / 2}" font-size="11" transform="rotate(-90 18 ${(Y0 + Y1) / 2})" text-anchor="middle">Anteil an den Bewohnern →</text>`);
   for (const g of Object.keys(ETIKETT)) {
-    teile.push(`<path data-kurve="${g}" d="${pfad(x => kurvenwert(g, x, { insitu }))}" fill="none" stroke="${GRUPPEN_FARBEN[g]}" stroke-width="3"/>`);
+    const stil = hervor ? (hervor === g ? ' stroke-width="5"' : ' stroke-width="3" opacity="0.25"') : ' stroke-width="3"';
+    teile.push(`<path data-kurve="${g}" d="${pfad(x => kurvenwert(g, x, { insitu }))}" fill="none" stroke="${GRUPPEN_FARBEN[g]}"${stil}/>`);
     const e = ETIKETT[g];
     teile.push(`<text x="${sx(e.t)}" y="${sy(kurvenwert(g, e.t, { insitu })) + e.dy}" text-anchor="${e.anker}" font-size="12.5" font-weight="600" fill="${GRUPPEN_FARBEN[g]}" stroke="#fff" stroke-width="3" paint-order="stroke">${e.text}</text>`);
   }

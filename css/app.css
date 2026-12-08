@@ -47,6 +47,7 @@ body.reiter-gentrifizierung .auftrag { background: #f4ebf3; }
 
 main { padding: 18px max(4vw, 16px) 40px; max-width: 1320px; margin: 0 auto; }
 section[hidden] { display: none; }
+.chips[hidden], .zeile[hidden] { display: none; }
 section, #beispiel { scroll-margin-top: 72px; }
 .einleitung { max-width: 75ch; margin-bottom: 14px; }
 
@@ -240,3 +241,14 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .m9-karte .chip { min-height: 34px; padding: 3px 9px; font-size: 13.5px; }
 .m9-karte.ok { border-color: #1e7d3a; box-shadow: inset 4px 0 0 #1e7d3a; }
 .m9-karte.nein { border-color: #b3261e; box-shadow: inset 4px 0 0 #b3261e; }
+.gv-hauswahl { display: block; margin-top: 6px; }
+.gv-hauswahl select { font-size: 15px; padding: 4px 6px; }
+.warnknopf { border-color: #b3261e; color: #b3261e; font-weight: 600; }
+.klebt.mit-modell .buehne-viertel { height: min(33vh, 320px); }
+.klebt.mit-modell .legende { display: none; }
+.gv-modell { background: var(--karte); border: 1px solid var(--linie); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+.gv-modell svg { width: 100%; height: auto; display: block; }
+.gv-modell[hidden] { display: none; }
+.gv-modell .chips { margin: 4px 0; gap: 4px; }
+.gruppen-chip { min-height: 34px; padding: 3px 10px; font-size: 14px; }
+.gv-modell p { margin: 2px 0 0; font-size: 13.5px; }

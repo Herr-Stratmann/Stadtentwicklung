@@ -24,3 +24,13 @@ export function statusText(st, opt = {}) {
   const q = opt.quelleVerbergen ? '' : { esri: 'Esri', nrw: 'Land NRW', pnoa: 'IGN España', ignfr: 'IGN France', openfreemap: 'OpenStreetMap' }[st.quelle] ?? '';
   return `${ANSICHT_NAMEN[st.ansicht]}${q ? ` (Quelle: ${q})` : ''}${ausfall}`;
 }
+
+// Neu zeichnen, ohne dass der Tastaturfokus an den Seitenanfang springt: Das fokussierte Element wird
+// über seine data-Attribute (oder id) wiedergefunden.
+const FOKUS_MERKMALE = ['id', 'data-karte', 'data-art', 'data-wert', 'data-waehle', 'data-schiebe', 'data-m9', 'data-stufe-m9', 'data-phase', 'data-epoche', 'data-merkmal'];
+export function mitFokus(behaelter, zeichne) {
+  const a = document.activeElement;
+  const sel = a && behaelter.contains(a) ? FOKUS_MERKMALE.filter(x => a.hasAttribute(x)).map(x => `[${x}="${CSS.escape(a.getAttribute(x))}"]`).join('') : '';
+  zeichne();
+  if (sel) behaelter.querySelector(sel)?.focus();
+}

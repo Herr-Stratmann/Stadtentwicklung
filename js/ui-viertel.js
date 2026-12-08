@@ -1,9 +1,10 @@
 // Modul „Ein Viertel im Wandel“: Zeitleiste über die fünf Phasen (D 198 M3), 3D-Viertel, Steckbrief, Haus-Aufriss, Eingriffe.
-import { esc, $ } from './dom.js';
+import { esc, $, mitFokus } from './dom.js';
 import { webglMoeglich } from './modell3d.js';
 import { erstelleViertelAnsicht } from './viertel3d.js';
 import { HAEUSER, STADTRAND, PIONIERSTRASSE } from './modelle/viertel.js';
-import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, bewegungZeigen, naechsterHalt } from './gentri.js';
+import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, bewegungZeigen, naechsterHalt, trendsInPhase } from './gentri.js';
+import { kurvenSvg } from './kurvensvg.js';
 import { hausAufrissSvg } from './aufriss.js';
 import { heldenImViertel } from './ld.js';
 import { LD_KARTEN } from '../daten/ld-karten.js';
@@ -15,7 +16,7 @@ export const neuerGentriZustand = () => ({ t: 0.5, schalter: {}, insituFrei: fal
 export function erstelleViertelModul(speicher) {
   speicher.gentri ??= neuerGentriZustand();
   const g = () => speicher.gentri;
-  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null, angesagtePhase = -1, vorher = null;
+  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null, angesagtePhase = -1, vorher = null, aufrissSchluessel = null, modellAn = false, hervor = null, modellSchluessel = null;
 
   $('gv-inhalt').innerHTML = `
     <div class="gv-zeit">
@@ -29,11 +30,18 @@ export function erstelleViertelModul(speicher) {
     <div class="zwei koeln-zwei">
       <div class="klebt">
         <nav class="pfad" id="gv-pfad" aria-label="Ebene"></nav>
-        <div class="buehne3d buehne-viertel" id="gv-buehne" aria-label="3D-Modell des Viertels, mit Finger oder Maus drehbar; Haus antippen für den Aufriss"></div>
+        <div class="buehne3d buehne-viertel" id="gv-buehne" role="application" aria-label="3D-Modell des Viertels, mit Finger oder Maus drehbar; Haus antippen für den Aufriss"></div>
         <div class="zeile">
           <div class="chips" id="gv-ebenen" role="group" aria-label="Darstellung">${[['zustand', 'Zustand der Häuser'], ['miete', 'Miete'], ['bewohner', 'Bewohner']].map(([id, n]) => `<button class="chip" data-ebene="${id}">${n}</button>`).join('')}</div>
+          <button class="chip" id="gv-modell-knopf" aria-pressed="false" aria-controls="gv-modell">Modell (M3) einblenden</button>
           <div class="chips" id="gv-kamera" role="group" aria-label="Blick">${[['schraeg', 'Schräg'], ['oben', 'Von oben']].map(([id, n]) => `<button class="chip" data-kamera="${id}" aria-pressed="${id === 'schraeg'}">${n}</button>`).join('')}</div>
         </div>
+        <div class="gv-modell" id="gv-modell" hidden>
+          <div id="gv-modell-svg"></div>
+          <div class="chips" id="gv-gruppen" role="group" aria-label="Gruppe im Viertel verfolgen"></div>
+          <p class="leise" id="gv-trends" aria-live="off"></p>
+        </div>
+        <label class="leise gv-hauswahl">Haus im Aufriss ansehen: <select id="gv-haus"><option value="">– keins –</option>${HAEUSER.map(h => `<option value="${h.nr}">Haus ${h.nr}</option>`).join('')}</select></label>
         <div class="legende" id="gv-legende"></div>
       </div>
       <div>
@@ -72,7 +80,7 @@ export function erstelleViertelModul(speicher) {
         <textarea id="gv-notiz" rows="4">${esc(g().notizen.viertel ?? '')}</textarea></div>
       <p class="leise">Beleg: ${esc(PHASE_BELEG)}. Modell: eigenes, stark vereinfachtes Viertel.</p>`;
   }
-  const kennzahlen = (anzahl, m) => `Im Modell: Miete im Mittel ca. ${m.toFixed(1).replace('.', ',')} €/m² (Annahme) · Häuser: ${HAUSSTUFEN.map((h, s) => anzahl[s] ? `${anzahl[s]} ${h.name}` : '').filter(Boolean).join(', ')}`;
+  const kennzahlen = (anzahl, m) => `Im Modell: Miete im Mittel ca. ${m.toFixed(1).replace('.', ',')} €/m² (Annahme) · Häuser: ${HAUSSTUFEN.map((h, s) => anzahl[s] ? `${anzahl[s]} ${esc(h.name)}` : '').filter(Boolean).join(', ')}`;
 
   function aufriss(r) {
     const i = gewaehlt - 1, h = HAEUSER[i], s = r.stufen[i];
@@ -101,7 +109,7 @@ export function erstelleViertelModul(speicher) {
       ${SCHALTER.map(x => `<label class="schalter"><input type="checkbox" data-schalter="${x.id}" ${s[x.id] ? 'checked' : ''}> <span><strong>${esc(x.name)}</strong><br><span class="leise">${esc(x.text)}</span></span></label>`).join('')}
       ${g().insituFrei
         ? `<label class="schalter"><input type="checkbox" data-schalter="insitu" ${s.insitu ? 'checked' : ''}> <span><strong>In-Situ-Gentrifizierung (M5)</strong><br><span class="leise">Pioniere bleiben im Viertel und werden selbst gesetzter. Vergleiche mit deiner Zeichnung aus Modul 2.</span></span></label>`
-        : '<p class="leise">Die In-Situ-Variante (M5) wird freigeschaltet, wenn du in Modul 2 („Kurven“) Aufgabe 3 gezeichnet und aufgedeckt hast.</p>'}`;
+        : '<p class="leise">Die In-Situ-Variante (M5) wird freigeschaltet, wenn du in Modul 2 („Modell“) Aufgabe 3 gezeichnet und aufgedeckt hast.</p>'}`;
   }
 
   function zeichne() {
@@ -115,15 +123,45 @@ export function erstelleViertelModul(speicher) {
     document.querySelectorAll('#gv-ebenen [data-ebene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ebene === ebene)));
     if (k !== angesagtePhase) { angesagtePhase = k; $('gv-phase-anzeige').textContent = `Phase ${k + 1} von 5: ${PHASEN[k].name}`; }
     $('gv-pfad').innerHTML = gewaehlt ? `<button class="pfad-knopf" data-pfad="viertel">Viertel</button> › <span>Haus ${gewaehlt}</span>` : '<span>Viertel</span>';
-    if (gewaehlt) $('gv-tafel').innerHTML = aufriss(r);
-    else if (k !== letztePhase || !$('gv-kennzahlen')) $('gv-tafel').innerHTML = steckbrief(k, r);
+    $('gv-haus').value = gewaehlt ?? '';
+    if (gewaehlt) {
+      // Aufriss nur neu bauen, wenn sich am gewählten Haus etwas ändert (sonst gehen Klicks beim Abspielen verloren)
+      const i = gewaehlt - 1, schluessel = `${gewaehlt}|${r.stufen[i]}|${r.sanierung[i]}|${r.bewohner8[i].join()}|${r.mieten[i]}`;
+      if (schluessel !== aufrissSchluessel) { aufrissSchluessel = schluessel; mitFokus($('gv-tafel'), () => { $('gv-tafel').innerHTML = aufriss(r); }); }
+    } else if (k !== letztePhase || !$('gv-kennzahlen')) {
+      aufrissSchluessel = null;
+      // Notiz behält Fokus und Cursor, geöffnete Abschnitte bleiben offen
+      const notiz = $('gv-notiz'), fokus = notiz && document.activeElement === notiz, stelle = fokus ? notiz.selectionStart : 0;
+      const offen = [...$('gv-tafel').querySelectorAll('details')].map(d => d.open);
+      $('gv-tafel').innerHTML = steckbrief(k, r);
+      const neueDetails = [...$('gv-tafel').querySelectorAll('details')];
+      if (offen.length === neueDetails.length) neueDetails.forEach((d, j) => { d.open = offen[j]; });
+      if (fokus) { $('gv-notiz').focus(); $('gv-notiz').setSelectionRange(stelle, stelle); }
+    }
     else $('gv-kennzahlen').textContent = kennzahlen(HAUSSTUFEN.map((_, s) => r.stufen.filter(x => x === s).length), r.mitte);
     letztePhase = gewaehlt ? -1 : k;
     $('gv-legende').innerHTML = legende();
+    if (modellAn) zeichneModell(k);
     ansicht?.setze({ ...r, ebene, gemeinwohl: !!g().schalter.gemeinwohl, gewaehlt }, { uebergang });
     const h = g().ldImViertel === false ? [] : heldenImViertel(g().ld.antworten ?? {}, LD_KARTEN, t, g().ld.geprueft ?? {});
     const schluessel = h.map(x => `${x.id}:${x.gruppe}:${x.bewegung}`).join();
     if (ansicht && schluessel !== heldenSchluessel) { heldenSchluessel = schluessel; ansicht.helden(h); }
+  }
+
+  // Modell (M3) unter dem Viertel: Kurven mit Zeitstrich, Trends der Phase, Gruppe verfolgen
+  function zeichneModell(k) {
+    const s = g().schalter;
+    $('gv-modell-svg').innerHTML = kurvenSvg({ t: g().t, insitu: !!s.insitu, hervor });
+    const schluessel = `${k}|${hervor}|${JSON.stringify(s)}`;
+    if (schluessel === modellSchluessel) return;
+    modellSchluessel = schluessel;
+    const tr = trendsInPhase(k, s);
+    $('gv-gruppen').innerHTML = GRUPPEN.map(x => `<button class="chip gruppen-chip" data-gruppe="${esc(x.id)}" aria-pressed="${hervor === x.id}"><span class="legende-punkt" style="background:${GRUPPEN_FARBEN[x.id]}"></span>${esc(x.name)} ${esc(tr[x.id].pfeil)}</button>`).join('');
+    const eingriff = ['milieuschutz', 'bremse', 'gemeinwohl'].some(x => s[x]);
+    $('gv-trends').textContent = (hervor
+      ? `In Phase ${k + 1}: ${GRUPPEN.find(x => x.id === hervor).name} – Anteil ${tr[hervor].text}. Im Viertel sind nur ihre Figuren farbig; achte auf Zu- und Wegzüge.`
+      : `In Phase ${k + 1}: ${GRUPPEN.map(x => `${x.name} ${tr[x.id].text}`).join(' · ')}. Tippe eine Gruppe an, um sie im Viertel zu verfolgen.`)
+      + (eingriff ? ' Hinweis: Die Eingriffe der Stadt verändern das Viertel; das Diagramm zeigt das Grundmodell.' : '');
   }
 
   function setzeZeit(t) { g().t = Math.max(0, Math.min(5, t)); zeichne(); }
@@ -158,6 +196,22 @@ export function erstelleViertelModul(speicher) {
     document.querySelectorAll('#gv-kamera [data-kamera]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     ansicht?.kamera(b.dataset.kamera);
   });
+  $('gv-modell-knopf').addEventListener('click', ev => {
+    modellAn = !modellAn;
+    ev.currentTarget.setAttribute('aria-pressed', String(modellAn));
+    $('gv-modell').hidden = !modellAn;
+    document.querySelector('#viertel .klebt').classList.toggle('mit-modell', modellAn);
+    if (!modellAn) { hervor = null; ansicht?.hebeGruppe(null); }
+    zeichne();
+  });
+  $('gv-gruppen').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-gruppe]'); if (!b) return;
+    hervor = hervor === b.dataset.gruppe ? null : b.dataset.gruppe;
+    ansicht?.hebeGruppe(hervor);
+    modellSchluessel = null;
+    mitFokus($('gv-gruppen'), () => zeichneModell(phaseAus(g().t)));
+  });
+  $('gv-haus').addEventListener('change', ev => { gewaehlt = ev.target.value ? +ev.target.value : null; zeichne(); });
   $('gv-pfad').addEventListener('click', ev => { if (ev.target.closest('[data-pfad]')) { gewaehlt = null; zeichne(); } });
   $('gv-tafel').addEventListener('click', ev => { if (ev.target.closest('#gv-zurueck')) { gewaehlt = null; zeichne(); } });
   $('gv-tafel').addEventListener('input', ev => { if (ev.target.id === 'gv-notiz') g().notizen.viertel = ev.target.value; });
@@ -173,9 +227,12 @@ export function erstelleViertelModul(speicher) {
         try {
           ansicht = erstelleViertelAnsicht($('gv-buehne'), { HAEUSER, STADTRAND, PIONIERSTRASSE });
           ansicht.waehleHaus(nr => { gewaehlt = nr; zeichne(); });
+          ansicht.hebeGruppe(hervor);
         } catch (fehler) { console.warn('3D nicht verfügbar', fehler); ansicht = null; }
       }
-      if (!ansicht) $('gv-buehne').innerHTML = '<p class="leise" style="padding:16px">Dieses Gerät kann kein 3D darstellen. Zeitleiste, Steckbrief und die anderen Module funktionieren trotzdem.</p>';
+      if (!ansicht) $('gv-buehne').innerHTML = '<p class="leise" style="padding:16px">Dieses Gerät kann kein 3D darstellen. Zeitleiste, Steckbrief, Haus-Aufriss (Auswahl unten) und die anderen Module funktionieren trotzdem.</p>';
+      $('gv-ebenen').hidden = !ansicht; $('gv-kamera').hidden = !ansicht;
+      document.querySelectorAll('#gv-kamera [data-kamera]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kamera === 'schraeg')));
       letztePhase = -1;
       zeichne();
     },
