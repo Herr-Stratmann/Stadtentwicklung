@@ -66,6 +66,7 @@ section, #beispiel { scroll-margin-top: 72px; }
 .karte-mittel { height: clamp(260px, 40vh, 420px); }
 .karte-laedt { position: absolute; inset: auto 10px 10px auto; z-index: 5; background: rgba(10, 37, 64, .88); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 14px; pointer-events: none; }
 .karte-laedt[hidden] { display: none; }
+.karte-fehler { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--leise); font-size: 15px; }
 .kartenstatus { font-size: 14px; color: var(--leise); margin: 6px 0; min-height: 1.5em; }
 .kartenstatus.warnung { color: var(--schlecht); font-weight: 600; }
 .vergleich { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

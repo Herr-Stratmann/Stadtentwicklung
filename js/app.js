@@ -37,8 +37,10 @@ function start() {
     $(name).hidden = false;
     document.querySelectorAll('[data-modul]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modul === name)));
     aktiv = name;
-    if (typeof maplibregl !== 'undefined' || name === 'ergebnisse') module[name].zeige();
-    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    if (typeof maplibregl !== 'undefined' || name === 'ergebnisse') {
+      try { module[name].zeige(); } catch (fehler) { console.error(fehler); }
+    }
+    try { if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name); } catch { /* Vorschau-Fenster ohne Verlauf */ }
   }
 
   document.querySelector('.module').addEventListener('click', ev => {

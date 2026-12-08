@@ -23,14 +23,24 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
   hinweis.textContent = 'Karte lädt …';
   container.classList.add('karte-rahmen');
 
-  const map = new maplibregl.Map({
+  let map;
+  try {
+    map = new maplibregl.Map({
     container, style: { version: 8, sources: {}, layers: [] },
     center: ausschnitt.zentrum, zoom: ausschnitt.zoom.start,
     minZoom: ausschnitt.zoom.min, maxZoom: ausschnitt.zoom.max,
     maxBounds: ausschnitt.grenzen, pixelRatio: 1,
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     attributionControl: { compact: true }, interactive: opt.interaktiv !== false
-  });
+    });
+  } catch (fehler) {
+    // z. B. kein WebGL oder eine Umgebung, die die Kartenbibliothek blockiert (Vorschau-Fenster)
+    hinweis.textContent = 'Karte kann hier nicht angezeigt werden. Bitte die Seite direkt im Browser öffnen.';
+    hinweis.className = 'karte-fehler';
+    container.append(hinweis);
+    roh({ ansicht, quelle: null, zustand: 'ausgefallen', fehler: true });
+    return { map: null, ansicht, wechsleAnsicht() {}, zerstoere() { hinweis.remove(); } };
+  }
   map.touchZoomRotate.disableRotation();
   // Nach dem ersten Layout und nach jedem Stilwechsel die Größe neu messen (iPad-Drehung, spät gesetzte Höhen).
   requestAnimationFrame(() => map.resize());

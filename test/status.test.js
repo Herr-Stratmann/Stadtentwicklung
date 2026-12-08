@@ -20,3 +20,7 @@ test('im Quiz wird die Quelle nicht genannt (verrät sonst das Land)', () => {
 test('Karte nicht erreichbar wird gemeldet', () => {
   assert.match(statusText({ ansicht: 'karte', zustand: 'ausgefallen' }), /Karte gerade nicht verfügbar/);
 });
+
+test('blockierte Kartenbibliothek wird verständlich gemeldet', () => {
+  assert.match(statusText({ ansicht: 'luftbild', zustand: 'ausgefallen', fehler: true }), /in dieser Umgebung nicht angezeigt/);
+});
