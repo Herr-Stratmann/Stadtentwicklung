@@ -15,11 +15,11 @@ export const beleg = b => b.startsWith('https://')
 
 export const ANSICHT_NAMEN = { luftbild: 'Luftbild', karte: 'Karte', schwarzplan: 'Schwarzplan' };
 
-export function statusText(st) {
+export function statusText(st, opt = {}) {
   const ausfall = st.luftbildAusgefallen ? ' – Luftbild gerade nicht verfügbar' : '';
   if (st.zustand === 'laedt') return `${ANSICHT_NAMEN[st.ansicht]} lädt …${ausfall}`;
   if (st.zustand === 'langsam') return `${ANSICHT_NAMEN[st.ansicht]} lädt langsam. Bitte Internetverbindung prüfen.${ausfall}`;
-  if (st.zustand === 'ausgefallen') return 'Luftbild gerade nicht verfügbar – es wird die Karte gezeigt.';
-  const q = { esri: 'Esri', nrw: 'Land NRW', pnoa: 'IGN España', ignfr: 'IGN France', openfreemap: 'OpenStreetMap' }[st.quelle] ?? '';
+  if (st.zustand === 'ausgefallen') return st.ansicht === 'luftbild' ? 'Luftbild gerade nicht verfügbar – es wird die Karte gezeigt.' : `${ANSICHT_NAMEN[st.ansicht]} gerade nicht verfügbar. Bitte später neu laden.`;
+  const q = opt.quelleVerbergen ? '' : { esri: 'Esri', nrw: 'Land NRW', pnoa: 'IGN España', ignfr: 'IGN France', openfreemap: 'OpenStreetMap' }[st.quelle] ?? '';
   return `${ANSICHT_NAMEN[st.ansicht]}${q ? ` (Quelle: ${q})` : ''}${ausfall}`;
 }

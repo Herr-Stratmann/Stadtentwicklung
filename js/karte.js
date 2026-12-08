@@ -1,7 +1,7 @@
 // Kartenanzeige mit MapLibre (global maplibregl, per <script> geladen).
 // Hält für die ganze Sitzung fest, welche Luftbildquellen ausgefallen sind.
 import { baueStil } from './stil.js';
-import { waehleLuftbildQuelle, anfangsAusfaelle, luftbildNachAusfall, LADE_TIMEOUT_MS } from './quellen.js';
+import { waehleLuftbildQuelle, anfangsAusfaelle, luftbildNachAusfall, bewerteLaden, LADE_TIMEOUT_MS } from './quellen.js';
 
 const sitzung = { esriKey: '', ausgefallen: anfangsAusfaelle('') };
 
@@ -34,7 +34,7 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
   map.touchZoomRotate.disableRotation();
   // Nach dem ersten Layout und nach jedem Stilwechsel die Größe neu messen (iPad-Drehung, spät gesetzte Höhen).
   requestAnimationFrame(() => map.resize());
-  map.on('styledata', () => map.resize());
+  map.once('load', () => map.resize());
   container.append(hinweis);
 
   let lauf = 0; // verhindert, dass alte Ladevorgänge neue überschreiben
@@ -46,10 +46,21 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     hinweis.hidden = false;
     hinweis.textContent = 'Karte lädt …';
     if (ziel !== 'luftbild') {
+      let kacheln = 0;
+      const zaehle = e => { if (e.sourceId === 'omt' && e.tile) kacheln++; };
+      map.on('data', zaehle);
       map.setStyle(baueStil(ziel), { diff: false });
       melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'laedt' });
       const langsam = setTimeout(() => { if (nr === lauf) { hinweis.textContent = 'Lädt langsam …'; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'langsam' }); } }, LADE_TIMEOUT_MS);
-      map.once('idle', () => { clearTimeout(langsam); if (nr === lauf) { hinweis.hidden = true; melde({ ansicht: ziel, quelle: 'openfreemap', zustand: 'bereit' }); } });
+      map.once('idle', () => {
+        clearTimeout(langsam);
+        map.off('data', zaehle);
+        if (nr !== lauf) return;
+        const ergebnis = bewerteLaden(kacheln, 'idle');
+        hinweis.textContent = 'Karte nicht erreichbar';
+        hinweis.hidden = ergebnis === 'bereit';
+        melde({ ansicht: ziel, quelle: 'openfreemap', zustand: ergebnis === 'bereit' ? 'bereit' : 'ausgefallen' });
+      });
       return;
     }
     const quelle = waehleLuftbildQuelle(opt.land, sitzung.ausgefallen);
@@ -71,12 +82,17 @@ export function zeigeKarte(container, ausschnitt, ansicht, opt = {}) {
     map.on('data', beiDaten);
     map.setStyle(baueStil('luftbild', { quelle, esriKey: sitzung.esriKey }), { diff: false });
     melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'laedt' });
-    const timer = setTimeout(ausfall, LADE_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      if (nr !== lauf || erledigt) return;
+      if (bewerteLaden(geladen, 'timeout') === 'ausfall') { ausfall(); return; }
+      hinweis.textContent = 'Lädt langsam …';
+      melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'langsam' });
+    }, LADE_TIMEOUT_MS);
     map.once('idle', () => {
       clearTimeout(timer);
       map.off('data', beiDaten);
       if (nr !== lauf || erledigt) return;
-      if (geladen === 0) { ausfall(); return; }
+      if (bewerteLaden(geladen, 'idle') === 'ausfall') { ausfall(); return; }
       erledigt = true;
       hinweis.hidden = true;
       melde({ ansicht: 'luftbild', quelle: quelle.id, zustand: 'bereit' });

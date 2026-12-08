@@ -69,3 +69,23 @@ test('antworte sperrt, zweites antworte ändert nichts, nochmal setzt zurück', 
   assert.deepEqual(z3.aufgaben.t1.antwort, { epochen: [], merkmale: [], hilfen: [] });
   assert.equal(z.aufgaben.t1.gesperrt, true, 'Zustand ist unveränderlich');
 });
+
+test('antworte funktioniert ohne structuredClone (Safari 15.0–15.3)', () => {
+  const alt = globalThis.structuredClone;
+  globalThis.structuredClone = undefined;
+  try {
+    const ant = { epochen: ['hochmittelalter', 'industrialisierung'], merkmale: ['ovale_mauer'], hilfen: ['karte'] };
+    const z = antworte(neuerQuizZustand([aufgabe]), 't1', ant);
+    ant.hilfen.push('schwarzplan');
+    assert.deepEqual(z.aufgaben.t1.antwort.hilfen, ['karte']);
+  } finally { globalThis.structuredClone = alt; }
+});
+
+import { merkmalGruppen } from '../js/quiz.js';
+import { EPOCHEN } from '../daten/epochen.js';
+import { MERKMALE } from '../daten/merkmale.js';
+test('jedes Merkmal steht in genau einer Auswahlgruppe des Quiz', () => {
+  const ids = merkmalGruppen(EPOCHEN, MERKMALE).flatMap(([, liste]) => liste);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.deepEqual([...ids].sort(), MERKMALE.map(m => m.id).sort());
+});

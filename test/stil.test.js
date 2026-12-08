@@ -39,3 +39,8 @@ test('Luftbild NRW: ohne Schlüssel in der URL', () => {
 test('unbekannte Ansicht wirft einen Fehler', () => {
   assert.throws(() => baueStil('relief', {}));
 });
+
+test('Karte zeigt auch schmale Flüsse als Linien', () => {
+  const s = baueStil('karte', {});
+  assert.ok(s.layers.some(l => l.type === 'line' && l['source-layer'] === 'waterway'));
+});

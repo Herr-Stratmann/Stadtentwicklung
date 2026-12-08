@@ -8,6 +8,7 @@ export function erstelleLageModul({ STAEDTE, LAGEFAKTOREN }, speicher) {
   let karte = null;
   let auswahl = new Set();
   let geprueft = false;
+  let ansicht = 'karte';
 
   function zeichneAuswahl() {
     $('lage-staedte').innerHTML = staedte.map(s =>
@@ -32,7 +33,7 @@ export function erstelleLageModul({ STAEDTE, LAGEFAKTOREN }, speicher) {
     $('lage-aufgabe').innerHTML = `
       <h3>${esc(s.name)}</h3>
       <p class="leise">${esc(s.datum)}</p>
-      <div class="auftrag"><strong>Auftrag:</strong> Untersuche die Lage in der Karte (Flüsse, Höhen, Straßen). Welche Vorzüge könnten für die Gründung entscheidend gewesen sein? Achte auch auf Hinweise im Ortsnamen.</div>
+      <div class="auftrag"><strong>Auftrag:</strong> Untersuche die Lage in der Karte (Flüsse, Wasserflächen, Straßen) und im Luftbild (Höhen, Wald, Burgberge). Welche Vorzüge könnten für die Gründung entscheidend gewesen sein? Achte auch auf Hinweise im Ortsnamen.</div>
       <p class="gruppe-titel">Lagebedingte Vorzüge</p><div class="chips">${gruppe('lagebedingt')}</div>
       <p class="gruppe-titel">Funktionale Vorzüge</p><div class="chips">${gruppe('funktional')}</div>
       <label for="lage-begruendung" class="gruppe-titel">Deine Begründung</label>
@@ -49,7 +50,7 @@ export function erstelleLageModul({ STAEDTE, LAGEFAKTOREN }, speicher) {
   function zeigeKarteFuer() {
     karte?.zerstoere();
     const s = staedte.find(x => x.id === stadtId);
-    karte = zeigeKarte($('lagekarte'), ausschnittUm(s.lonlat, { start: 12, min: 9, max: 15 }, 0.35, 0.22), 'karte',
+    karte = zeigeKarte($('lagekarte'), ausschnittUm(s.lonlat, { start: 12, min: 9, max: 15 }, 0.35, 0.22), ansicht,
       { land: s.land, onStatus: st => { $('lagekarte-status').textContent = statusText(st); } });
   }
 
@@ -63,6 +64,13 @@ export function erstelleLageModul({ STAEDTE, LAGEFAKTOREN }, speicher) {
     zeigeKarteFuer();
   }
 
+  $('lage-ansicht').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-ansicht]');
+    if (!b || !karte) return;
+    ansicht = b.dataset.ansicht;
+    document.querySelectorAll('#lage-ansicht [data-ansicht]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ansicht === ansicht)));
+    karte.wechsleAnsicht(ansicht);
+  });
   $('lage-staedte').addEventListener('click', ev => {
     const b = ev.target.closest('[data-stadt]');
     if (b) waehleStadt(b.dataset.stadt);

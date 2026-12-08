@@ -54,6 +54,7 @@
       <div>
         <div id="lagekarte" class="karte-gross"></div>
         <p class="kartenstatus" id="lagekarte-status"></p>
+        <div class="chips" id="lage-ansicht" role="group" aria-label="Ansicht"><button class="chip" data-ansicht="karte" aria-pressed="true">Karte</button><button class="chip" data-ansicht="luftbild" aria-pressed="false">Luftbild</button></div>
       </div>
       <div class="tafel" id="lage-aufgabe"></div>
     </div>
@@ -104,7 +105,7 @@
 
 <footer>
   <p><strong>Quellen der Karten:</strong> Luftbilder: Esri, Maxar, Earthstar Geographics; Ersatz: Land NRW (dl-de/zero-2-0), IGN España (PNOA, CC BY 4.0), IGN France (Licence Ouverte). Karte und Schwarzplan: © OpenStreetMap-Mitwirkende, OpenFreeMap. Grundriss-Schemata: eigene Zeichnungen.</p>
-  <p><strong>Fachliche Grundlage:</strong> Diercke Praxis Geographie, S. 184–189 (Seitenverweise „D 185 M6“ usw.). Mit „nicht aus Diercke“ markierte Merkmale sind Ergänzungen mit eigener Quelle. Keine Anmeldung, keine Speicherung von Daten; beim Laden der Karten wird die IP-Adresse an die Kartendienste übertragen.</p>
+  <p><strong>Fachliche Grundlage:</strong> Diercke Praxis Geographie, S. 184–189 (Seitenverweise „D 185 M6“ usw.). Mit „nicht aus Diercke“ markierte Merkmale sind Ergänzungen mit eigener Quelle. Keine Anmeldung, keine Speicherung von Daten; beim Laden werden die IP-Adresse und die aufgerufene Seite an die Kartendienste (Esri, OpenFreeMap, ggf. amtliche Dienste) und an das Bibliotheksnetz jsDelivr übertragen.</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>

@@ -13,3 +13,10 @@ test('langsames Laden wird gemeldet', () => {
 test('fertige Ansicht nennt die Quelle', () => {
   assert.equal(statusText({ ansicht: 'luftbild', zustand: 'bereit', quelle: 'nrw' }), 'Luftbild (Quelle: Land NRW)');
 });
+
+test('im Quiz wird die Quelle nicht genannt (verrät sonst das Land)', () => {
+  assert.equal(statusText({ ansicht: 'luftbild', zustand: 'bereit', quelle: 'ignfr' }, { quelleVerbergen: true }), 'Luftbild');
+});
+test('Karte nicht erreichbar wird gemeldet', () => {
+  assert.match(statusText({ ansicht: 'karte', zustand: 'ausgefallen' }), /Karte gerade nicht verfügbar/);
+});

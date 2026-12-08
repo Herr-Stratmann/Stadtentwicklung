@@ -1,19 +1,13 @@
 // Modul 3: Luftbild-Quiz mit Hilfestufen Luftbild → Karte → Schwarzplan.
 import { zeigeKarte } from './karte.js';
-import { naechsteHilfe, kannAuswerten, antworte, nochmal } from './quiz.js';
+import { naechsteHilfe, kannAuswerten, antworte, nochmal, merkmalGruppen } from './quiz.js';
 import { esc, $, ANSICHT_NAMEN, statusText } from './dom.js';
 
 export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, speicher) {
   const merkmal = Object.fromEntries(MERKMALE.map(m => [m.id, m]));
   const epocheName = Object.fromEntries(EPOCHEN.map(e => [e.id, e.name]));
   const stadt = Object.fromEntries(STAEDTE.map(s => [s.id, s]));
-  const gruppenIds = id => EPOCHEN.find(e => e.id === id).merkmale.filter(m => !merkmal[m].ergaenzt);
-  const GRUPPEN = [
-    ['Mittelalter (D 185 M6)', gruppenIds('hochmittelalter')],
-    ['Frühe Neuzeit (D 185 M6)', gruppenIds('fruehe_neuzeit')],
-    ['Industrialisierung (D 185 M6, D 187 M5)', gruppenIds('industrialisierung')],
-    ['Weitere Merkmale (nicht aus Diercke)', MERKMALE.filter(m => m.ergaenzt).map(m => m.id)]
-  ];
+  const GRUPPEN = merkmalGruppen(EPOCHEN, MERKMALE);
 
   let stufe = 1;
   let index = 0;
@@ -96,7 +90,7 @@ export function erstelleQuizModul({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }, spei
     karte = zeigeKarte($('quizkarte'), a, 'luftbild', {
       land: stadt[a.stadtId].land,
       onStatus: st => {
-        status.textContent = statusText(st);
+        status.textContent = statusText(st, { quelleVerbergen: true });
         status.className = 'kartenstatus' + (st.zustand === 'ausgefallen' || st.luftbildAusgefallen ? ' warnung' : '');
         if (st.zustand === 'laedt' && !antwort.hilfen.includes(st.ansicht)) antwort.hilfen.push(st.ansicht);
         hilfeKnopf();

@@ -18,3 +18,9 @@ export function luftbildNachAusfall(land, ausgefallen, quelleId) {
   const neu = new Set(ausgefallen).add(quelleId);
   return { ausgefallen: neu, quelle: waehleLuftbildQuelle(land, neu) };
 }
+
+// Entscheidung nach Zeitgrenze oder nach 'idle': Ausfall nur, wenn keine einzige Kachel kam.
+export function bewerteLaden(geladen, anlass) {
+  if (geladen === 0) return 'ausfall';
+  return anlass === 'timeout' ? 'langsam' : 'bereit';
+}

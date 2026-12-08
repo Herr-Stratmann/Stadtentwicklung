@@ -28,9 +28,25 @@ export function neuerQuizZustand(aufgaben) {
 export function antworte(zustand, aufgabeId, antwort) {
   if (zustand.aufgaben[aufgabeId].gesperrt) return zustand;
   const ergebnis = bewerte(zustand.definitionen[aufgabeId], antwort);
-  return { ...zustand, aufgaben: { ...zustand.aufgaben, [aufgabeId]: { antwort: structuredClone(antwort), ergebnis, gesperrt: true } } };
+  return { ...zustand, aufgaben: { ...zustand.aufgaben, [aufgabeId]: { antwort: { epochen: [...antwort.epochen], merkmale: [...antwort.merkmale], hilfen: [...antwort.hilfen] }, ergebnis, gesperrt: true } } };
 }
 
 export function nochmal(zustand, aufgabeId) {
   return { ...zustand, aufgaben: { ...zustand.aufgaben, [aufgabeId]: leer() } };
+}
+
+// Auswahlgruppen für die Merkmals-Chips: Diercke-Merkmale nach Epochen (D 185 M6), dann Ergänzungen. Jedes Merkmal genau einmal.
+export function merkmalGruppen(EPOCHEN, MERKMALE) {
+  const ergaenzt = new Set(MERKMALE.filter(m => m.ergaenzt).map(m => m.id));
+  const vergeben = new Set();
+  const aus = id => EPOCHEN.find(e => e.id === id).merkmale.filter(m => !ergaenzt.has(m) && !vergeben.has(m) && vergeben.add(m));
+  const gruppen = [
+    ['Mittelalter (D 185 M6)', aus('hochmittelalter')],
+    ['Frühe Neuzeit (D 185 M6)', aus('fruehe_neuzeit')],
+    ['Industrialisierung (D 185 M6, D 187 M5)', aus('industrialisierung')]
+  ];
+  const rest = MERKMALE.filter(m => !ergaenzt.has(m.id) && !vergeben.has(m.id)).map(m => m.id);
+  if (rest.length) gruppen[0][1].push(...rest);
+  gruppen.push(['Weitere Merkmale (nicht aus Diercke)', [...ergaenzt]]);
+  return gruppen;
 }

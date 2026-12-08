@@ -63,7 +63,7 @@ export const EPOCHEN = [
   {
     id: 'hochmittelalter', name: 'Hochmittelalter', zeitraum: 'ca. 1050 bis 1250',
     kurz: 'Landesherren gründeten planmäßig Marktstädte, oft unterhalb einer Burg und an Kreuzungen von Handelswegen. Typisch sind ein zentraler Markt, die Kirche, enge Gassen und eine meist ovale Ummauerung.',
-    merkmale: ['marktplatz', 'kirche_zentrum', 'enge_gassen', 'dichte_bebauung', 'radial_zum_zentrum', 'ovale_mauer', 'stadttore', 'strassenkreuz_markt', 'parallele_gassen'],
+    merkmale: ['marktplatz', 'kirche_zentrum', 'burg', 'enge_gassen', 'dichte_bebauung', 'radial_zum_zentrum', 'ovale_mauer', 'stadttore', 'strassenkreuz_markt', 'parallele_gassen'],
     schemaSvg: SCHEMA.hochmittelalter, quelle: 'D 185 M6 (Mittelalter)', ergaenzt: false
   },
   {

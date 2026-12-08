@@ -43,3 +43,13 @@ test('Ausfallmenge wird nicht verändert', () => {
 test('Ladezeitgrenze ist gesetzt', () => {
   assert.equal(LADE_TIMEOUT_MS, 8000);
 });
+
+import { bewerteLaden } from '../js/quellen.js';
+test('Zeitgrenze mit schon geladenen Kacheln heißt langsam, nicht Ausfall', () => {
+  assert.equal(bewerteLaden(5, 'timeout'), 'langsam');
+  assert.equal(bewerteLaden(0, 'timeout'), 'ausfall');
+});
+test('fertig ohne eine einzige Kachel heißt Ausfall', () => {
+  assert.equal(bewerteLaden(0, 'idle'), 'ausfall');
+  assert.equal(bewerteLaden(3, 'idle'), 'bereit');
+});
