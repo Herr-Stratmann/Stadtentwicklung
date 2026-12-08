@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phaseAus, kurvenwert, anteile, hausStufe, sanierungLaeuft, verteileBewohner, miete } from '../js/gentri.js';
+import { phaseAus, kurvenwert, anteile, hausStufe, sanierungLaeuft, verteileBewohner, miete, bewegungZeigen, naechsterHalt } from '../js/gentri.js';
 import { STUETZPUNKTE, GRUPPEN, PHASEN, M9_STUFEN, HAUSSTUFEN, SCHALTER, M7 } from '../daten/gentrifizierung.js';
 import { pruefeGentri } from '../js/daten.js';
 
@@ -92,4 +92,26 @@ test('Inhalte vollständig und stimmig', () => {
   assert.deepEqual(pruefeGentri({ GRUPPEN, PHASEN, M9_STUFEN, HAUSSTUFEN }), []);
   assert.match(PHASEN[1].text, /am stärksten/);
   assert.match(PHASEN.map(p => p.text).join(' '), /Invasions-Sukzessions-Zyklus/);
+});
+
+test('Zu- und Wegzüge werden nur gezeigt, wenn die Zeit vorwärts läuft (kein Zurückspulen, kein Schalterwechsel, kein großer Sprung)', () => {
+  assert.equal(bewegungZeigen({ t: 1, schalter: {} }, { t: 1.2, schalter: {} }), true);
+  assert.equal(bewegungZeigen({ t: 4.6, schalter: {} }, { t: 0.6, schalter: {} }), false);
+  assert.equal(bewegungZeigen({ t: 0.6, schalter: {} }, { t: 3.6, schalter: {} }), false);
+  assert.equal(bewegungZeigen({ t: 4.5, schalter: { milieuschutz: true } }, { t: 4.5, schalter: {} }), false);
+  assert.equal(bewegungZeigen({ t: 2, schalter: { bremse: true } }, { t: 2.1, schalter: { bremse: false } }), false);
+});
+
+test('Abspielen: nächster Halt am Ende der aktuellen Phase, auch direkt nach einem Halt', () => {
+  assert.equal(naechsterHalt(0), 1);
+  assert.equal(naechsterHalt(0.5), 1);
+  assert.equal(naechsterHalt(0.999), 2);
+  assert.equal(naechsterHalt(1.999), 3);
+  assert.equal(naechsterHalt(3.999), 5);
+  assert.equal(naechsterHalt(4.2), 5);
+});
+
+test('Phasentexte stimmen mit dem Kurvenverlauf überein (Phase 4: vor allem Pioniere sinken)', () => {
+  assert.doesNotMatch(PHASEN[3].text, /vor allem der Anteil der Pioniere und der „Anderen“/);
+  assert.match(PHASEN[3].text, /vor allem der Anteil der Pioniere/);
 });

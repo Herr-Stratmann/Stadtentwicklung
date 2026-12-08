@@ -3,12 +3,10 @@
 import { esc, $ } from './dom.js';
 import { phaseAus } from './gentri.js';
 import { PHASEN } from '../daten/gentrifizierung.js';
-import { BERLIN, BERLIN_HINWEIS, M9_KARTEN, M9_STUFEN_NAMEN, BEOBACHTUNGEN, KRITIK } from '../daten/gentri-wirklichkeit.js';
+import { BERLIN, BERLIN_HINWEIS, M9_KARTEN, M9_REIHENFOLGE, M9_STUFEN_NAMEN, BEOBACHTUNGEN, KRITIK } from '../daten/gentri-wirklichkeit.js';
 import { bewerteM9, modelltest } from './wirklichkeit.js';
 
 const ART = { akteure: 'Akteure', kontext: 'Kontext', orte: 'Orte' };
-// feste, gemischte Reihenfolge der M9-Karten (die Datenreihenfolge verriete die Lösung)
-const MISCHUNG = [7, 2, 10, 0, 5, 9, 3, 11, 1, 6, 4, 8];
 const STELLUNG = [
   ['akteure', 'Akteure und ihre Interessen', 'Wer will was? Alteingesessene, Pioniere, Gentrifier, Investoren, Vermieter, Stadt (M1–M10).'],
   ['argumente', 'Argumente und Kriterien', 'z. B. Recht auf Wohnen, Eigentum und Investitionen, Erhalt der Bausubstanz, soziale Mischung, Lebensqualität, Wirtschaftskraft.'],
@@ -62,7 +60,7 @@ export function erstelleWirklichkeitsModul(speicher) {
   }
   function zeichneM9() {
     const z = m9().zuordnung, r = m9().geprueft ? bewerteM9(z) : null;
-    $('gw-m9').innerHTML = MISCHUNG.map(i => M9_KARTEN[i]).map(k => `<div class="m9-karte${r ? (r.falsch.includes(k.id) ? ' nein' : z[k.id] ? ' ok' : '') : ''}">
+    $('gw-m9').innerHTML = M9_REIHENFOLGE.map(id => M9_KARTEN.find(k => k.id === id)).map(k => `<div class="m9-karte${r ? (r.falsch.includes(k.id) ? ' nein' : z[k.id] ? ' ok' : '') : ''}">
       <span class="leise">${ART[k.art]}</span> <span>${esc(k.text)}</span>
       <div class="chips" role="group" aria-label="Stufe für: ${esc(k.text)}">${M9_STUFEN_NAMEN.map((n, i) => `<button class="chip" data-m9="${k.id}" data-stufe-m9="${i + 1}" aria-pressed="${+z[k.id] === i + 1}">${i + 1} ${esc(n)}</button>`).join('')}</div></div>`).join('');
     $('gw-m9-stand').textContent = r ? `${r.richtig} von ${r.gesamt} richtig${r.offen.length ? `, ${r.offen.length} offen` : ''}.` : '';

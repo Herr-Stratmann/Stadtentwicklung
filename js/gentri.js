@@ -85,3 +85,13 @@ export function verteileBewohner(t, schalter, haeuser, jeHaus = 3) {
   for (const { i } of ordnung) for (let j = 0; j < jeHaus; j++) ergebnis[i].push(reihe[k++]);
   return ergebnis;
 }
+
+// Zu- und Wegzüge nur zeigen, wenn die Zeit wirklich vorwärts läuft – nicht beim Zurückspulen, bei großen
+// Sprüngen oder beim Umlegen eines Schalters (sonst wirkte ein Gedankenexperiment wie Verdrängung).
+export function bewegungZeigen(alt, neu) {
+  const gleicheSchalter = ['milieuschutz', 'bremse', 'gemeinwohl', 'insitu'].every(k => !!alt.schalter[k] === !!neu.schalter[k]);
+  return gleicheSchalter && neu.t > alt.t && neu.t - alt.t <= 1.05;
+}
+
+// Abspielen hält am Ende jeder Phase (kurz vor der Grenze); von dort geht es bis zum Ende der nächsten.
+export const naechsterHalt = t => Math.min(5, Math.floor(t + 0.01) + 1);

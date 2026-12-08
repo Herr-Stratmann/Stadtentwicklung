@@ -1,7 +1,9 @@
 // Modul „Lebendiges Diagramm“: 16 Karten (Menschen und Akteure) nach Gruppe, Phase und Bewegung ordnen,
 // prüfen, richtig gelegte Personen im 3D-Viertel zeigen; Druckvorlage ohne Lösungen.
 import { esc, $ } from './dom.js';
-import { LD_KARTEN, LD_GRUPPEN, LD_BEWEGUNG } from '../daten/ld-karten.js';
+import { LD_KARTEN, LD_GRUPPEN, LD_BEWEGUNG, LD_REIHENFOLGE } from '../daten/ld-karten.js';
+
+const ANZEIGE = LD_REIHENFOLGE.map(id => LD_KARTEN.find(k => k.id === id));
 import { bewerteKarte, ldAuswertung } from './ld.js';
 
 const STATUS = { richtig: 'Richtig', teilweise: 'Teilweise richtig', falsch: 'Noch nicht richtig', unvollstaendig: 'Noch nicht vollständig' };
@@ -46,7 +48,7 @@ export function erstelleLdModul(speicher) {
   }
 
   function zeichne() {
-    $('ld-karten').innerHTML = LD_KARTEN.map(karteHtml).join('');
+    $('ld-karten').innerHTML = ANZEIGE.map(karteHtml).join('');
     stand();
   }
   function stand() {
@@ -69,16 +71,16 @@ export function erstelleLdModul(speicher) {
   $('ld-drucken').addEventListener('click', () => {
     $('ld-druck').innerHTML = `<h2>Lebendiges Diagramm – Rollenkarten</h2>
       <p>Bodenplan: Auf dem Boden die x-Achse mit fünf Phasenfeldern (Invasionsphase I, II, III der Pioniere = I der Gentrifier, II, III der Gentrifier) und die Kurven aus M3 als Seile; unter der Achse die „Akteurszone“. Jede Person zieht eine Karte, stellt sich in ihre Phase und zeigt die Bewegung: Schritt nach vorn = zieht zu, stehen bleiben = bleibt, Schritt zurück = zieht weg. Begründet eure Position mit M1–M10.</p>
-      <div class="druck-karten">${LD_KARTEN.map(k => `<div class="druck-karte"><strong>${esc(k.name)}</strong><p>${esc(k.text)}</p></div>`).join('')}</div>`;
+      <div class="druck-karten">${ANZEIGE.map(k => `<div class="druck-karte"><strong>${esc(k.name)}</strong><p>${esc(k.text)}</p></div>`).join('')}</div>`;
+    // Die Druckklasse bleibt, bis der Druckdialog geschlossen ist (afterprint) oder das Modul verlassen wird –
+    // so kommen nie die Lösungen auf das Blatt, auch wenn die Vorschau verzögert entsteht.
     document.body.classList.add('druck-ld');
-    const fertig = () => { document.body.classList.remove('druck-ld'); window.removeEventListener('afterprint', fertig); };
-    window.addEventListener('afterprint', fertig);
+    window.addEventListener('afterprint', () => document.body.classList.remove('druck-ld'), { once: true });
     window.print();
-    setTimeout(fertig, 1000);
   });
 
   return {
     zeige() { $('ld-viertel').checked = g().ldImViertel !== false; zeichne(); },
-    verberge() {}
+    verberge() { document.body.classList.remove('druck-ld'); }
   };
 }

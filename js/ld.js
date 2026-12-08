@@ -22,11 +22,11 @@ export function ldAuswertung(antworten, karten) {
   return z;
 }
 
-// Richtig gelegte Bewohner erscheinen im 3D-Viertel, wenn die Zeit in ihrer gewählten Phase liegt.
-export function heldenImViertel(antworten, karten, t) {
+// Richtig gelegte und geprüfte Bewohner erscheinen im 3D-Viertel, wenn die Zeit in ihrer gewählten Phase liegt.
+export function heldenImViertel(antworten, karten, t, geprueft = {}) {
   const phase = phaseAus(t) + 1;
   return karten
     .map((k, i) => ({ k, i, a: antworten[k.id] }))
-    .filter(({ k, a }) => a && a.gruppe !== 'akteur' && +a.phase === phase && bewerteKarte(k, a).status === 'richtig')
+    .filter(({ k, a }) => a && geprueft[k.id] && a.gruppe !== 'akteur' && +a.phase === phase && bewerteKarte(k, a).status === 'richtig')
     .map(({ k, i, a }) => ({ id: k.id, name: k.name, gruppe: a.gruppe, bewegung: a.bewegung, haus: ((i * 7) % 40) + 1 }));
 }

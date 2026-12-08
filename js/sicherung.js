@@ -2,6 +2,8 @@
 import { bewerteKarte } from './ld.js';
 import { bewerteM9, modelltest } from './wirklichkeit.js';
 import { insituRueckmeldung } from './kurvensvg.js';
+import { LD_REIHENFOLGE } from '../daten/ld-karten.js';
+import { M9_REIHENFOLGE } from '../daten/gentri-wirklichkeit.js';
 const ANSICHT_NAMEN = { luftbild: 'Luftbild', karte: 'Karte', schwarzplan: 'Schwarzplan' };
 
 export function baueSicherungstext(zustand, EPOCHEN, MERKMALE, STAEDTE) {
@@ -76,7 +78,7 @@ export function baueGentritext(g, { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN }) {
     teile.push(`In-Situ-Gentrifizierung (Aufg. 3):\nMeine Pionierkurve: ${verlauf}.\nBegründung: ${g.insitu.notiz.trim() || '–'}${g.insitu.aufgedeckt ? `\nVergleich: ${r.ok ? 'passt zur In-Situ-Gentrifizierung.' : r.hinweise.join(' ')}` : ''}`);
   }
   const antworten = g.ld?.antworten ?? {};
-  const ld = LD_KARTEN.filter(k => antworten[k.id]).map(k => {
+  const ld = LD_REIHENFOLGE.map(id => LD_KARTEN.find(k => k.id === id)).filter(k => antworten[k.id]).map(k => {
     const a = antworten[k.id], s = g.ld.geprueft?.[k.id] ? ` · ${LD_TEXT.status[bewerteKarte(k, a).status]}` : '';
     return `- ${k.name}: ${LD_TEXT.gruppe[a.gruppe] ?? '?'} · Phase ${a.phase ?? '?'} · ${LD_TEXT.bewegung[a.bewegung] ?? '?'}${s}`;
   });
@@ -84,7 +86,7 @@ export function baueGentritext(g, { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN }) {
   const z = g.m9?.zuordnung ?? {};
   if (Object.keys(z).length) {
     const r = bewerteM9(z);
-    teile.push(`Kulturentwicklung (M9):${g.m9.geprueft ? ` ${r.richtig} von ${r.gesamt} richtig.` : ''}\n${M9_KARTEN.filter(k => z[k.id]).map(k => `- ${k.text} → Stufe ${z[k.id]}`).join('\n')}`);
+    teile.push(`Kulturentwicklung (M9):${g.m9.geprueft ? ` ${r.richtig} von ${r.gesamt} richtig.` : ''}\n${M9_REIHENFOLGE.map(id => M9_KARTEN.find(k => k.id === id)).filter(k => z[k.id]).map(k => `- ${k.text} → Stufe ${z[k.id]}`).join('\n')}`);
   }
   if (g.modelltest?.length) teile.push(`Modelltest:\n${BEOBACHTUNGEN.filter(b => g.modelltest.includes(b.id)).map(b => `- ${b.text}`).join('\n')}\n${modelltest(g.modelltest).text}`);
   const st = g.notizen?.stellung ?? {};

@@ -43,7 +43,26 @@ test('Unvollständig ist nicht falsch; alles daneben ist falsch', () => {
 test('Auswertung zählt, Helden erscheinen nur richtig gelegt und in ihrer Phase', () => {
   const antworten = { jonas: { gruppe: 'pioniere', phase: 1, bewegung: 'zu' }, ilse: { gruppe: 'untere', phase: 2, bewegung: 'bleibt' }, maklerin: { gruppe: 'akteur', phase: 3, bewegung: 'keine' } };
   assert.deepEqual(ldAuswertung(antworten, LD_KARTEN), { richtig: 2, teilweise: 1, falsch: 0, offen: 13 });
-  const h = heldenImViertel(antworten, LD_KARTEN, 0.5);
+  const geprueft = { jonas: true, ilse: true, maklerin: true };
+  const h = heldenImViertel(antworten, LD_KARTEN, 0.5, geprueft);
   assert.deepEqual(h.map(x => x.id), ['jonas']);
-  assert.deepEqual(heldenImViertel(antworten, LD_KARTEN, 2.5).map(x => x.id), []);
+  assert.deepEqual(heldenImViertel(antworten, LD_KARTEN, 2.5, geprueft).map(x => x.id), []);
+});
+
+test('Personen erscheinen im Viertel erst nach „Prüfen“ (kein Lösungsorakel)', () => {
+  const antworten = { jonas: { gruppe: 'pioniere', phase: 1, bewegung: 'zu' } };
+  assert.deepEqual(heldenImViertel(antworten, LD_KARTEN, 0.5, {}), []);
+  assert.deepEqual(heldenImViertel(antworten, LD_KARTEN, 0.5), []);
+});
+
+test('Anzeigereihenfolge der Karten ist gemischt, nicht nach Lösung sortiert', async () => {
+  const { LD_REIHENFOLGE } = await import('../daten/ld-karten.js');
+  assert.deepEqual([...LD_REIHENFOLGE].sort(), LD_KARTEN.map(k => k.id).sort());
+  const gruppen = LD_REIHENFOLGE.map(id => karte(id).gruppen[0]);
+  for (let i = 0; i + 3 < gruppen.length; i += 4) assert.ok(new Set(gruppen.slice(i, i + 4)).size >= 3, `Block ${i}`);
+});
+
+test('Herr Weber: „zieht weg“ und „wohnt nicht im Viertel“ sind beide zulässig', () => {
+  assert.equal(bewerteKarte(karte('weber'), { gruppe: 'akteur', phase: 4, bewegung: 'keine' }).status, 'richtig');
+  assert.equal(bewerteKarte(karte('weber'), { gruppe: 'akteur', phase: 5, bewegung: 'weg' }).status, 'richtig');
 });

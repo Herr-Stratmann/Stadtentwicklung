@@ -60,7 +60,7 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   });
   const koerperListe = haeuser.map(x => x.koerper);
 
-  // Bewohner: drei Figuren vor jedem Haus; Fortziehende laufen zum Stadtrand
+  // Bewohner: drei Figuren vor jedem Haus; Fortziehende laufen zum Stadtrand, Zuziehende kommen von links
   const N = HAEUSER.length * 3;
   const figGeo = new THREE.CylinderGeometry(0.85, 0.85, 3.2, 10), figMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   wegwerf.push(figGeo, figMat);
@@ -176,6 +176,17 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
             weg--;
             const ziel = new THREE.Vector3(STADTRAND.x0 + 4 + Math.random() * 18, 1.1, STADTRAND.z0 + 4 + Math.random() * 52);
             wege.push({ von: platz[i].clone(), nach: ziel, start: jetzt + Math.random() * 300, dauer: 2200, gruppe: g });
+          }
+        }
+      }
+      // Zuzüge: neue Bewohner kommen vom Rand der Innenstadt (links) zu ihrem Haus
+      for (const g of Object.keys(b)) {
+        let neuZu = (b[g] || 0) - (a[g] || 0);
+        for (let i = 0; i < neu.length && neuZu > 0 && wege.length < 60; i++) {
+          if (neu[i] === g && alteBelegung[i] !== g) {
+            neuZu--;
+            const start = new THREE.Vector3(-70, 1.6, platz[i].z + (Math.random() - 0.5) * 10);
+            wege.push({ von: start, nach: platz[i].clone(), start: jetzt + Math.random() * 300, dauer: 2200, gruppe: g });
           }
         }
       }

@@ -3,7 +3,7 @@ import { esc, $ } from './dom.js';
 import { webglMoeglich } from './modell3d.js';
 import { erstelleViertelAnsicht } from './viertel3d.js';
 import { HAEUSER, STADTRAND, PIONIERSTRASSE } from './modelle/viertel.js';
-import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete } from './gentri.js';
+import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, bewegungZeigen, naechsterHalt } from './gentri.js';
 import { hausAufrissSvg } from './aufriss.js';
 import { heldenImViertel } from './ld.js';
 import { LD_KARTEN } from '../daten/ld-karten.js';
@@ -15,7 +15,7 @@ export const neuerGentriZustand = () => ({ t: 0.5, schalter: {}, insituFrei: fal
 export function erstelleViertelModul(speicher) {
   speicher.gentri ??= neuerGentriZustand();
   const g = () => speicher.gentri;
-  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null;
+  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null, angesagtePhase = -1, vorher = null;
 
   $('gv-inhalt').innerHTML = `
     <div class="gv-zeit">
@@ -92,7 +92,7 @@ export function erstelleViertelModul(speicher) {
     const teile = ebene === 'zustand' ? HAUSSTUFEN.map((h, s) => punkt(STUFEN_FARBEN[s], h.name)).concat(punkt('#e0a800', 'Gerüst: Sanierung läuft'))
       : ebene === 'miete' ? [`<span class="legende-eintrag">Dachfarbe = Miete (Annahme): <span class="mietskala"></span> 6 → 15 €/m²</span>`]
         : [];
-    return teile.join('') + `<div class="leise">Figuren = Bewohner: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} Figuren, die zum Stadtrand laufen, ziehen weg – nicht jeder Wegzug ist Verdrängung.</div>`;
+    return teile.join('') + `<div class="leise">Figuren = Bewohner: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} Figuren, die von links ins Viertel laufen, ziehen zu; Figuren, die zum Stadtrand laufen, ziehen weg – nicht jeder Wegzug ist Verdrängung.</div>`;
   }
 
   function schalterTafel() {
@@ -104,13 +104,16 @@ export function erstelleViertelModul(speicher) {
         : '<p class="leise">Die In-Situ-Variante (M5) wird freigeschaltet, wenn du in Modul 2 („Kurven“) Aufgabe 3 gezeichnet und aufgedeckt hast.</p>'}`;
   }
 
-  function zeichne(uebergang = false) {
+  function zeichne() {
     const { t } = g(), k = phaseAus(t), r = rechne();
+    const jetzt = { t, schalter: { ...g().schalter } };
+    const uebergang = !!vorher && bewegungZeigen(vorher, jetzt);
+    vorher = jetzt;
     $('gv-zeitregler').value = Math.round(t * 20);
     $('gv-zeitregler').setAttribute('aria-valuetext', `Phase ${k + 1}: ${PHASEN[k].name}`);
     document.querySelectorAll('#gv-phasen [data-phase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.phase === k)));
     document.querySelectorAll('#gv-ebenen [data-ebene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ebene === ebene)));
-    if (k !== letztePhase) { $('gv-phase-anzeige').textContent = `Phase ${k + 1} von 5: ${PHASEN[k].name}`; }
+    if (k !== angesagtePhase) { angesagtePhase = k; $('gv-phase-anzeige').textContent = `Phase ${k + 1} von 5: ${PHASEN[k].name}`; }
     $('gv-pfad').innerHTML = gewaehlt ? `<button class="pfad-knopf" data-pfad="viertel">Viertel</button> › <span>Haus ${gewaehlt}</span>` : '<span>Viertel</span>';
     if (gewaehlt) $('gv-tafel').innerHTML = aufriss(r);
     else if (k !== letztePhase || !$('gv-kennzahlen')) $('gv-tafel').innerHTML = steckbrief(k, r);
@@ -118,23 +121,29 @@ export function erstelleViertelModul(speicher) {
     letztePhase = gewaehlt ? -1 : k;
     $('gv-legende').innerHTML = legende();
     ansicht?.setze({ ...r, ebene, gemeinwohl: !!g().schalter.gemeinwohl, gewaehlt }, { uebergang });
-    const h = g().ldImViertel === false ? [] : heldenImViertel(g().ld.antworten ?? {}, LD_KARTEN, t);
-    const schluessel = h.map(x => x.id).join();
+    const h = g().ldImViertel === false ? [] : heldenImViertel(g().ld.antworten ?? {}, LD_KARTEN, t, g().ld.geprueft ?? {});
+    const schluessel = h.map(x => `${x.id}:${x.gruppe}:${x.bewegung}`).join();
     if (ansicht && schluessel !== heldenSchluessel) { heldenSchluessel = schluessel; ansicht.helden(h); }
   }
 
-  function setzeZeit(t, uebergang = true) { g().t = Math.max(0, Math.min(5, t)); zeichne(uebergang); }
+  function setzeZeit(t) { g().t = Math.max(0, Math.min(5, t)); zeichne(); }
   function stoppe() { if (laeuft) cancelAnimationFrame(laeuft.id); laeuft = null; $('gv-abspielen').textContent = '▶ Abspielen'; }
   function spiele() {
-    if (g().t >= 5) g().t = 0;
-    const ziel = Math.min(5, Math.floor(g().t + 1e-6) + 1);
+    if (g().t >= 5) { g().t = 0; vorher = null; }
+    const ziel = naechsterHalt(g().t);
     let zuletzt = performance.now();
     $('gv-abspielen').textContent = '⏸ Anhalten';
     const schritt = jetzt => {
-      const neu = Math.min(ziel, g().t + ((jetzt - zuletzt) / 1000) * 0.3);
-      zuletzt = jetzt;
-      setzeZeit(neu === ziel && ziel < 5 ? ziel - 0.001 : neu);
-      if (neu >= ziel) { stoppe(); if (ziel < 5) g().t = ziel; $('gv-phase-anzeige').textContent += ' – Halt: Weiter mit ▶'; return; }
+      const neu = Math.min(ziel, g().t + (Math.max(0, jetzt - zuletzt) / 1000) * 0.3);
+      zuletzt = Math.max(zuletzt, jetzt);
+      if (neu >= ziel) {
+        // Halt kurz vor der Grenze: Anzeige und gespeicherte Zeit bleiben in derselben Phase
+        setzeZeit(ziel < 5 ? ziel - 0.001 : 5);
+        stoppe();
+        if (ziel < 5) $('gv-phase-anzeige').textContent += ' – Halt: Weiter mit ▶';
+        return;
+      }
+      setzeZeit(neu);
       laeuft.id = requestAnimationFrame(schritt);
     };
     laeuft = { id: requestAnimationFrame(schritt) };
@@ -154,7 +163,7 @@ export function erstelleViertelModul(speicher) {
   $('gv-tafel').addEventListener('input', ev => { if (ev.target.id === 'gv-notiz') g().notizen.viertel = ev.target.value; });
   $('gv-schalter').addEventListener('change', ev => {
     const c = ev.target.closest('[data-schalter]'); if (!c) return;
-    g().schalter[c.dataset.schalter] = c.checked; letztePhase = -1; zeichne(true);
+    g().schalter[c.dataset.schalter] = c.checked; letztePhase = -1; zeichne();
   });
 
   return {
@@ -170,6 +179,6 @@ export function erstelleViertelModul(speicher) {
       letztePhase = -1;
       zeichne();
     },
-    verberge() { stoppe(); ansicht?.zerstoere(); ansicht = null; heldenSchluessel = null; }
+    verberge() { stoppe(); ansicht?.zerstoere(); ansicht = null; heldenSchluessel = null; vorher = null; }
   };
 }

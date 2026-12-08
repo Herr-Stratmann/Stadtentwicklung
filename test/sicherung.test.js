@@ -82,3 +82,14 @@ test('Gentrifizierung: Ergebnisse aller vier Module, leer wenn nichts bearbeitet
   for (const teil of ['Gentrifizierung', 'Erst Pioniere, dann Gentrifier.', 'Pioniere bleiben.', 'Jonas, 23', 'Pioniere · Phase 1 · ↑ zieht zu · richtig', '1 von 12 richtig', 'Viele leere Läden', 'Phase 1', 'Die Stadt gehört allen.'])
     assert.ok(t.includes(teil), teil);
 });
+
+test('Gentrifizierung: M9-Zuordnungen und Karten erscheinen in den Ergebnissen in gemischter Reihenfolge', async () => {
+  const { baueGentritext } = await import('../js/sicherung.js');
+  const { LD_KARTEN, LD_REIHENFOLGE } = await import('../daten/ld-karten.js');
+  const { M9_KARTEN, M9_REIHENFOLGE, BEOBACHTUNGEN } = await import('../daten/gentri-wirklichkeit.js');
+  const g = { t: 0, schalter: {}, modelltest: [], notizen: {}, ld: {}, m9: { zuordnung: Object.fromEntries(M9_KARTEN.map(k => [k.id, k.stufe])), geprueft: false } };
+  const t = baueGentritext(g, { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN });
+  const pos = M9_REIHENFOLGE.map(id => t.indexOf(M9_KARTEN.find(k => k.id === id).text));
+  assert.ok(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1])));
+  assert.notDeepEqual(M9_REIHENFOLGE, M9_KARTEN.map(k => k.id));
+});

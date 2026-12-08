@@ -47,7 +47,7 @@ export const PHASEN = [
   },
   {
     id: 'p4', name: 'Invasionsphase II der Gentrifier', kurz: 'II Gentrifier', m9: 'gentrifizierung',
-    text: 'Gentrifier ziehen in großer Zahl zu. Jetzt sinkt vor allem der Anteil der Pioniere und der „Anderen“: Im zweiten Zyklus verdrängen die Gentrifier besonders die Pioniere. Sanierungen, Dachausbau und die Umwandlung in Eigentumswohnungen (M8) treiben Mieten und Preise weiter nach oben.',
+    text: 'Gentrifier ziehen in großer Zahl zu. Jetzt sinkt vor allem der Anteil der Pioniere: Im zweiten Zyklus verdrängen die Gentrifier besonders die Pioniere. Auch untere Schichten und „Andere“ werden weiter weniger. Sanierungen, Dachausbau und die Umwandlung in Eigentumswohnungen (M8) treiben Mieten und Preise weiter nach oben.',
     punkte: ['Gentrifier: steiler Anstieg; die Kurven von Gentrifiern und Pionieren nähern sich.', 'Pioniere: Rückgang.', 'Untere soziale Schichten: nur noch kleine Gruppe.']
   },
   {

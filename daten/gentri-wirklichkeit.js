@@ -1,8 +1,8 @@
 // „Modell und Wirklichkeit“: Raumbeispiel Berlin-Friedrichshain-Kreuzberg (D 198 f.), M9-Zuordnung,
 // Modelltest für ein eigenes Viertel, Grenzen des Modells.
 export const BERLIN = [
-  { phase: 1, text: 'Friedrichshain war ein Arbeiter-Stadtteil im Ostteil Berlins. Leere Räume wie Fabriken, Lager und Keller ziehen Künstler und Hausbesetzer an; das Künstlerhaus Bethanien in Kreuzberg steht für Kunst und Kultur in alten Gebäuden.', belege: 'M1, M8, M9' },
-  { phase: 2, text: 'Kreuzberg gilt als Ort bunter Kultur und alternativer Lebensmodelle; Friedrichshain hat die höchste Clubdichte, Kreative und Start-ups prägen Hinterhöfe und Ateliers.', belege: 'M4' },
+  { phase: 1, text: 'Friedrichshain war ein Arbeiter-Stadtteil im Ostteil Berlins. Leere Räume wie Fabriken, Lager und Keller ziehen Künstler und Hausbesetzer an (allgemein nach M9); das Künstlerhaus Bethanien in Kreuzberg steht für Kunst und Kultur in alten Gebäuden.', belege: 'M1, M8, M9' },
+  { phase: 2, text: 'Kreuzberg gilt als Ort bunter Kultur und alternativer Lebensmodelle; im südlichen Friedrichshain liegt die wohl höchste Clubdichte Berlins; Kreative und Start-ups prägen Hinterhöfe und Ateliers.', belege: 'M4' },
   { phase: 3, text: 'Investoren erkennen die Lücke zwischen heutiger und möglicher Miete und sanieren. Die Mieten in Berlin liegen deutlich über dem Bundesschnitt, obwohl die Kaufkraft darunter liegt.', belege: 'M2, M10' },
   { phase: 4, text: 'Immobilienagenturen werben mit Eigentumswohnungen „im Herzen Berlins“ als wertbeständige Kapitalanlage im jungen, kreativen Friedrichshain.', belege: 'M8' },
   { phase: 5, text: 'Laut Diercke ist der Bezirk inzwischen der teuerste der Stadt. Aus der Innenstadt ziehen per Saldo Menschen weg, an den Stadtrand ziehen Menschen zu – ein Hinweis auf Verdrängung, aber kein Beweis im Einzelfall. In Teilen bleiben Pioniere und gründen Familien (In-Situ).', belege: 'Einleitung D 198, M5, M6' }
@@ -23,6 +23,8 @@ export const M9_KARTEN = [
   { id: 'k4', stufe: 4, art: 'kontext', text: 'Herausbildung neuer „In-Viertel“, hohe Mieten' },
   { id: 'o4', stufe: 4, art: 'orte', text: 'Bars, Spezialgeschäfte (Mode, Design)' }
 ];
+// Feste, gemischte Anzeigereihenfolge der M9-Karten (die Datenreihenfolge verriete die Lösung)
+export const M9_REIHENFOLGE = ['a3', 'k1', 'o4', 'a1', 'k2', 'a4', 'o2', 'k4', 'o1', 'k3', 'a2', 'o3'];
 export const M9_STUFEN_NAMEN = ['Aneignung', 'Aufwertung', 'Gentrifizierung', 'Sterilisierung'];
 
 export const BEOBACHTUNGEN = [
