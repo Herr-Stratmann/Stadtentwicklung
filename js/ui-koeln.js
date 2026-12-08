@@ -70,8 +70,12 @@ export function erstelleKoelnModul({ HALTE, LEITBILDER }, speicher) {
   function zeichneFilm() {
     const karte = $('koeln-filmkarte');
     $('koeln-film').textContent = film.modus === 'aus' ? '▶ Film starten' : '■ Film beenden';
+    // Filmkarte steht unter dem Modell; die Bühne wird dafür etwas flacher, damit beides sichtbar bleibt
+    document.querySelector('.koeln-links').classList.toggle('mit-film', film.modus !== 'aus');
     if (film.modus === 'aus') { karte.hidden = true; return; }
+    const neu = karte.hidden;
     karte.hidden = false;
+    if (neu) requestAnimationFrame(() => karte.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     if (film.modus === 'ende') {
       karte.innerHTML = `<h3>Ende des Films</h3><p class="impuls">Was ist von der Römerstadt bis heute geblieben, was ist ganz verschwunden?</p>
         <div class="zeile"><button class="primaer" data-film="stop">Schließen</button><button data-film="start">Noch einmal</button></div>`;

@@ -140,7 +140,7 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .koeln-steuerung input[type=range] { width: 110px; vertical-align: middle; }
 .koeln-links { position: relative; }
 .buehne-koeln { height: min(62vh, 560px); }
-.filmkarte { position: absolute; left: 10px; right: 10px; bottom: 10px; background: #fffffff2; border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 10px #0003; border-left: 5px solid var(--tief2); }
+.filmkarte { margin-top: 8px; background: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 10px #0003; border-left: 5px solid var(--tief2); }
 .filmkarte h3 { margin: 0 0 4px; font-size: 17px; }
 .filmkarte p { margin: 4px 0 8px; }
 .impuls { font-weight: 600; color: var(--tief); }
@@ -169,3 +169,4 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 @media print { .zr-rahmen, .zr-steuerung { display: none !important; } }
 .zr-hinweis { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: 80%; margin: 0; padding: 10px 14px; background: #fffdf8; border: 2px solid var(--schlecht); border-radius: 8px; color: var(--schlecht); font-weight: 600; text-align: center; z-index: 5; }
 .zr-hinweis[hidden] { display: none; }
+.koeln-links.mit-film .buehne-koeln { height: min(50vh, 460px); }

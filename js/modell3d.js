@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { erstelleAnimationsliste } from './animationen.js';
+import { verteileEtiketten } from './etiketten.js';
 const FARBE = { weg: '#efe7d6', mauer: '#a59d8f', baum: '#5f8f4e', pfeil: '#d9822b', hervor: '#c0392b' };
 
 export function webglMoeglich() {
@@ -273,14 +274,20 @@ export function erstelleModellAnsicht(buehne) {
     for (const g of gruppen.values()) g.traverse(o => { if (o.userData?.ebene === name) o.visible = an; });
   }
 
+  // Etiketten projizieren und so verteilen, dass sie sich nicht überdecken (frühere haben Vorrang)
   function setzeEtiketten() {
     const r = buehne.getBoundingClientRect();
-    for (const { el, pos } of etiketten) {
-      const p = pos.clone().project(kamera);
+    const liste = etiketten.map(e => {
+      const p = e.pos.clone().project(kamera);
       const sichtbar = etikettenAn && p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02;
-      el.style.display = sichtbar ? 'block' : 'none';
-      if (sichtbar) { el.style.left = `${((p.x + 1) / 2) * r.width}px`; el.style.top = `${((1 - p.y) / 2) * r.height}px`; }
-    }
+      if (sichtbar && !e.b) { e.el.style.display = 'block'; e.b = e.el.offsetWidth; e.h = e.el.offsetHeight; }
+      return { x: ((p.x + 1) / 2) * r.width, y: ((1 - p.y) / 2) * r.height, b: e.b || 0, h: e.h || 0, sichtbar };
+    });
+    const lage = verteileEtiketten(liste, { breite: r.width, hoehe: r.height });
+    etiketten.forEach((e, i) => {
+      e.el.style.display = lage[i].sichtbar ? 'block' : 'none';
+      if (lage[i].sichtbar) { e.el.style.left = `${liste[i].x}px`; e.el.style.top = `${liste[i].y + lage[i].dy}px`; }
+    });
   }
 
   // ---------- Kamera ----------
