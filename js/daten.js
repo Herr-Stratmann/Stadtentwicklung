@@ -53,3 +53,16 @@ export function pruefeEntwicklung({ HALTE, LEITBILDER, LEITBILD_MERKMALE }) {
   for (let i = 1; i < HALTE.length; i++) if (HALTE[i].jahr <= HALTE[i - 1].jahr) fehler.push(`Halt ${HALTE[i].id}: Jahr nicht steigend`);
   return fehler;
 }
+
+// Prüft die Inhalte der Gentrifizierung: M9-Bezüge, eindeutige Farben, steigende Mietannahmen.
+export function pruefeGentri({ GRUPPEN, PHASEN, M9_STUFEN, HAUSSTUFEN }) {
+  const fehler = [];
+  const m9 = new Set(M9_STUFEN.map(s => s.id));
+  for (const p of PHASEN) {
+    if (!m9.has(p.m9)) fehler.push(`Phase ${p.id}: unbekannte M9-Stufe ${p.m9}`);
+    if (!p.text || !p.punkte?.length) fehler.push(`Phase ${p.id}: Text oder Punkte fehlen`);
+  }
+  if (new Set(GRUPPEN.map(g => g.farbe)).size !== GRUPPEN.length) fehler.push('Gruppenfarben nicht eindeutig');
+  HAUSSTUFEN.forEach((h, i) => { if (i && h.mieteAnnahme <= HAUSSTUFEN[i - 1].mieteAnnahme) fehler.push(`Hausstufe ${h.id}: Miete nicht steigend`); });
+  return fehler;
+}
