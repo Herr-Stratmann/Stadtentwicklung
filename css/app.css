@@ -203,3 +203,9 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .schalter { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
 .schalter input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
 .aufriss svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; }
+.kurventafel svg { width: 100%; height: auto; display: block; }
+.rueckmeldung { border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.rueckmeldung.gut { background: #e6f4ea; border-left: 4px solid #1e7d3a; }
+.rueckmeldung.hinweis { background: #fff6dd; border-left: 4px solid var(--akzent); }
+.rueckmeldung p { margin: 6px 0 0; }
+.punktwahl { flex-wrap: wrap; gap: 6px; margin: 6px 0; }
