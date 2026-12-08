@@ -6,6 +6,9 @@ import { AUFGABEN } from '../daten/aufgaben.js';
 import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 import { AUSSCHNITTE } from '../daten/zeitreise.js';
 import { DETEKTIV_AUFGABEN } from '../daten/detektiv.js';
+import { PHASEN, M9_STUFEN, HAUSSTUFEN, SCHALTER, STUETZPUNKTE, M7, RENT_GAP, PHASE_BELEG } from '../daten/gentrifizierung.js';
+import { LD_KARTEN, LD_GRUPPEN, LD_BEWEGUNG } from '../daten/ld-karten.js';
+import { BERLIN, BERLIN_HINWEIS, BEOBACHTUNGEN, KRITIK } from '../daten/gentri-wirklichkeit.js';
 
 const stand = process.argv[2] ?? new Date().toISOString().slice(0, 10);
 const m = Object.fromEntries(MERKMALE.map(x => [x.id, x]));
@@ -24,7 +27,8 @@ aus.push('# Fachinhalte „Stadtentstehung in Europa“ – zur Prüfung', '',
   '- Die Diercke-Verweise: M4 und M5 stehen auf S. 184, M6 auf S. 185.',
   '- Das Merkmal „Grün- oder Promenadenring“ hat noch keinen Beleg.',
   '- Neu: die drei Formen der Frühen Neuzeit (Festungs-, Residenz-, Planstadt) und Freudenstadt als Beispiel der Planstadt.',
-  '- Die Kartenausschnitte (Zentrum/Zoom) konnte ich nicht im Luftbild prüfen, weil meine Umgebung keine Kartendienste erreicht. Bitte beim Test kurz durchklicken.', '',
+  '- Die Kartenausschnitte (Zentrum/Zoom) konnte ich nicht im Luftbild prüfen, weil meine Umgebung keine Kartendienste erreicht. Bitte beim Test kurz durchklicken.',
+  '- Neu (Gentrifizierung): korrigierte Phasentexte (Verdrängungszeitpunkt, doppelter Invasions-Sukzessions-Zyklus), Zuordnung M9 → Phasen, Lösungen des Lebendigen Diagramms, Berlin-Texte je Phase, Modelltest-Zuordnungen.', '',
   '## Epochen', '', '| Epoche | Zeitraum | Kurztext | Merkmale | Beleg |', '|---|---|---|---|---|');
 for (const e of EPOCHEN) aus.push(zeile([e.name, e.zeitraum, e.kurz, mt(e.merkmale), e.quelle]));
 
@@ -56,5 +60,22 @@ for (const a of AUSSCHNITTE) aus.push(zeile([a.name, a.thema, a.auftrag, a.selbs
 const lbn = Object.fromEntries(LEITBILDER.map(x => [x.id, x.name]));
 aus.push('', '## Entwicklung: Leitbild-Detektiv', '', '| Stufe | Ort | Zulässige Leitbilder (mind.) | Tragende Merkmale | Ebenfalls zulässig | Begründung |', '|---|---|---|---|---|---|');
 for (const a of DETEKTIV_AUFGABEN) aus.push(zeile([a.stufe, `${a.ort} (${a.datum})`, `${a.leitbilder.zulaessig.map(x => lbn[x]).join(', ')} (${a.leitbilder.mindestens})`, a.merkmale.tragend.map(id => lm[id].text).join('; '), a.merkmale.zulaessig.map(id => lm[id].text).join('; ') || '–', a.begruendung]));
+
+const lg = Object.fromEntries(LD_GRUPPEN), lb = Object.fromEntries(LD_BEWEGUNG);
+aus.push('', '## Gentrifizierung: Phasen (D 198 M3)', '', `Beleg: ${PHASE_BELEG}. Stützpunkte (nur für den Kurvenverlauf, auf der Seite ohne Zahlen): ${Object.entries(STUETZPUNKTE).map(([k, v]) => `${k} ${v.join('/')}`).join(' · ')}.`, '', '| Phase | M9-Stufe | Text | Punkte |', '|---|---|---|---|');
+for (const p of PHASEN) aus.push(zeile([p.name, M9_STUFEN.find(s => s.id === p.m9).name, p.text, p.punkte.join(' ')]));
+aus.push('', '## Gentrifizierung: M9, M7, Rent Gap', '', '| Stufe | Akteure | Kontext | Orte |', '|---|---|---|---|');
+for (const s of M9_STUFEN) aus.push(zeile([s.name, s.akteure, s.kontext, s.orte]));
+aus.push('', ...M7.map(d => `- **${d.name}:** ${d.text}`), '', `- **Rent Gap:** ${RENT_GAP}`);
+aus.push('', '## Gentrifizierung: Modellannahmen', '', '| Hausstufe | Laden | Miete (Annahme) |', '|---|---|---|');
+for (const h of HAUSSTUFEN) aus.push(zeile([h.name, h.laden, `${String(h.mieteAnnahme).replace('.', ',')} €/m²`]));
+aus.push('', ...SCHALTER.map(x => `- **${x.name}** (Zusatz, nicht im Buch): ${x.text}`));
+aus.push('', '## Gentrifizierung: Lebendiges Diagramm (Lösungen)', '', '| Karte | Text | Gruppe | Phase | Bewegung | Erklärung |', '|---|---|---|---|---|---|');
+for (const k of LD_KARTEN) aus.push(zeile([k.name + (k.irritation ? ' (Irritation)' : ''), k.text, k.gruppen.map(x => lg[x]).join(' oder '), k.phasen.join(' oder '), k.bewegung.map(x => lb[x]).join(' oder '), k.erklaerung]));
+aus.push('', '## Gentrifizierung: Modell und Wirklichkeit', '', '| Phase | Berlin-Friedrichshain-Kreuzberg | Belege |', '|---|---|---|');
+for (const b of BERLIN) aus.push(zeile([b.phase, b.text, b.belege]));
+aus.push('', BERLIN_HINWEIS, '', '| Beobachtung (Modelltest) | passt zu Phase |', '|---|---|');
+for (const b of BEOBACHTUNGEN) aus.push(zeile([b.text, b.phasen.join(', ')]));
+aus.push('', '**Grenzen des Modells:**', ...KRITIK.map(k => `- **${k.titel}:** ${k.text}`));
 aus.push('');
 process.stdout.write(aus.join('\n'));

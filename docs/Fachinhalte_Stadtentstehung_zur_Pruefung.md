@@ -8,6 +8,7 @@ Stand 08.12.2026. Diese Inhalte stehen so in der Webseite (Bau 1); das Dokument 
 - Das Merkmal „Grün- oder Promenadenring“ hat noch keinen Beleg.
 - Neu: die drei Formen der Frühen Neuzeit (Festungs-, Residenz-, Planstadt) und Freudenstadt als Beispiel der Planstadt.
 - Die Kartenausschnitte (Zentrum/Zoom) konnte ich nicht im Luftbild prüfen, weil meine Umgebung keine Kartendienste erreicht. Bitte beim Test kurz durchklicken.
+- Neu (Gentrifizierung): korrigierte Phasentexte (Verdrängungszeitpunkt, doppelter Invasions-Sukzessions-Zyklus), Zuordnung M9 → Phasen, Lösungen des Lebendigen Diagramms, Berlin-Texte je Phase, Modelltest-Zuordnungen.
 
 ## Epochen
 
@@ -118,3 +119,99 @@ Stand 08.12.2026. Diese Inhalte stehen so in der Webseite (Bau 1); das Dokument 
 | 2 | Köln-Altstadt, Nord-Süd-Fahrt (Durchbruch vor dem Krieg begonnen, Tunnel Tunisstraße 1966) | Autogerechte Stadt, Gegliederte und aufgelockerte Stadt (2) | Breite Straßenschneise durch gewachsene Bebauung; Kreuzungsbauwerke, Tunnel und Unterführungen für den Autoverkehr | Große Park- und Verkehrsflächen, Parkhäuser; Zeilenbauten mit großem Abstand und viel Grün dazwischen | Eine breite Straße mit Tunneln und Unterführungen schneidet durch die Altstadt: Spur der autogerechten Stadt (D 188 M2). Die schlichten, lockeren Nachkriegsbauten daneben stammen aus dem Wiederaufbau nach dem Leitbild der gegliederten und aufgelockerten Stadt. |
 | 1 | Köln-Neustadt-Süd (Gründerzeit ab 1881, Erneuerung seit den 1970er-Jahren) | Behutsamer Stadtumbau und ökologische Stadterneuerung (1) | Erhaltener und sanierter Altbaubestand (Blockrand); Begrünte Innenhöfe, Dächer und Straßen | Verkehrsberuhigte Straßen und Fußgängerzonen; Baulücken kleinteilig geschlossen, Bestand ergänzt; Kompakte, dichte Bebauung statt Ausdehnung in die Fläche | Geschlossene Blockränder aus der Gründerzeit sind erhalten; in den Innenhöfen stehen viele Bäume, manche Straßen sind verkehrsberuhigt. Statt Abriss wurde der Bestand saniert und begrünt – behutsamer Stadtumbau und ökologische Stadterneuerung. |
 | 1 | Köln-Rheinauhafen (Hafen 1898, Umbau zum Quartier, Kranhäuser 2010) | Nachhaltige Stadtentwicklung (1) | Umnutzung alter Hafen-, Bahn- oder Industrieflächen (Flächenrecycling); Wohnen, Arbeiten und Freizeit im selben Quartier (Nutzungsmischung) | Kompakte, dichte Bebauung statt Ausdehnung in die Fläche; Siedlungsschwerpunkte mit guter Anbindung an Bus und Bahn | Am alten Hafenbecken stehen umgebaute Speicher und neue, dichte Gebäude (Kranhäuser) mit Büros, Wohnungen und Gastronomie: eine alte Hafenfläche wurde neu genutzt (Flächenrecycling, Nutzungsmischung) – nachhaltige Stadtentwicklung (D 189 M8, M9). |
+
+## Gentrifizierung: Phasen (D 198 M3)
+
+Beleg: D 198 M3; Stufen nach D 199 M9 (Zuordnung der vier Stufen zu den fünf Phasen ist ein Vorschlag). Stützpunkte (nur für den Kurvenverlauf, auf der Seite ohne Zahlen): untere 50/46/30/18/9/4 · pioniere 10/20/40/50/39/30 · gentrifier 0/0/0/5/30/55 · andere 40/35/30/25/20/9.
+
+| Phase | M9-Stufe | Text | Punkte |
+|---|---|---|---|
+| Invasionsphase I der Pioniere | Aneignung | Das Altbauviertel liegt zentral, ist aber heruntergekommen; Investoren interessieren sich kaum dafür. Hier wohnen vor allem untere soziale Schichten und „Andere“. Erste Pioniere entdecken günstige, leer stehende Räume und eignen sie sich an (M9: Aneignung). | Untere soziale Schichten sind die größte Gruppe; ihr Anteil beginnt zu sinken. Pioniere sind noch eine kleine Gruppe, ihr Anteil wächst. „Andere“: Ihr Anteil sinkt von Anfang an langsam. |
+| Invasionsphase II der Pioniere | Aufwertung | Pioniere ziehen in großer Zahl zu. Kreative und Vereine nutzen Räume, Häuser werden sanft renoviert, Besetzungen legalisiert (M9: Aufwertung). In dieser Phase geht der Anteil der unteren sozialen Schichten am stärksten zurück: Pioniere übernehmen frei werdende Wohnungen – das ist der erste Invasions-Sukzessions-Zyklus. Ein Rückgang ist nicht automatisch Verdrängung: Auch Umzüge aus anderen Gründen und Todesfälle spielen eine Rolle. | Untere soziale Schichten: stärkster Rückgang; die Kurven von Pionieren und unteren Schichten kreuzen sich. Pioniere: steiler Anstieg. Gentrifier: noch keine. |
+| Invasionsphase III der Pioniere = Invasionsphase I der Gentrifier | Gentrifizierung | Die Pioniere erreichen ihren höchsten Anteil, erste Gentrifier ziehen zu: Der zweite Invasions-Sukzessions-Zyklus beginnt. Investoren erkennen die Lücke zwischen der heutigen und der möglichen Miete (M10: Rent Gap). Häuser werden saniert, Grund- und Mietpreise steigen (M9: Gentrifizierung). | Pioniere: Höchststand am Ende dieser Phase. Gentrifier: erste Zuzüge. Untere soziale Schichten: weiter deutlich sinkend. |
+| Invasionsphase II der Gentrifier | Gentrifizierung | Gentrifier ziehen in großer Zahl zu. Jetzt sinkt vor allem der Anteil der Pioniere und der „Anderen“: Im zweiten Zyklus verdrängen die Gentrifier besonders die Pioniere. Sanierungen, Dachausbau und die Umwandlung in Eigentumswohnungen (M8) treiben Mieten und Preise weiter nach oben. | Gentrifier: steiler Anstieg; die Kurven von Gentrifiern und Pionieren nähern sich. Pioniere: Rückgang. Untere soziale Schichten: nur noch kleine Gruppe. |
+| Invasionsphase III der Gentrifier | Sterilisierung | Gentrifier sind die größte Gruppe, untere soziale Schichten und „Andere“ sind nur noch wenige. Das Viertel ist ein neues „In-Viertel“ mit hohen Mieten, Bars und Spezialgeschäften (M9: Sterilisierung). Bleiben die Pioniere im Viertel, gründen Familien und werden selbst gesetzter, spricht man von In-Situ-Gentrifizierung (M5). | Gentrifier: größte Gruppe. Pioniere: weiter sinkend, aber noch deutlich vertreten. „Andere“: starker Rückgang. |
+
+## Gentrifizierung: M9, M7, Rent Gap
+
+| Stufe | Akteure | Kontext | Orte |
+|---|---|---|---|
+| Aneignung | Künstler, Randgruppen, Hausbesetzer, Studenten | Viertel in zentraler Lage, fehlendes wirtschaftliches Interesse | besetzte Häuser, Nischen (ehem. Fabriken, Lager, Keller) |
+| Aufwertung | Künstler, Kreative, Vereine | sanfte Renovierung, Legalisierung | Undergroundclubs, Off-Theater, Ateliers, Cafés |
+| Gentrifizierung | Bauunternehmer, Yuppies, Kulturprofis | Sanierung, steigende Grund- und Mietpreise | Lofts, Restaurants, Galerien |
+| Sterilisierung | Yuppies, Medienelite, Journalisten, Freiberufler | Herausbildung neuer „In-Viertel“, hohe Mieten | Bars, Spezialgeschäfte (Mode, Design) |
+
+- **Bauliche Aufwertung:** Erneuerung von Gebäuden und Wohnungen durch private Investoren und öffentliche Förderung, Sanierung und Neubau, Wohnumfeld- und Infrastrukturmaßnahmen.
+- **Soziale Aufwertung:** Austausch von Bewohnern, veränderte Sozialstruktur, Zuzug von quartiersfremden sozialen Gruppen (bildungs- und einkommensstärker), Ziel von Städtetouristen.
+- **Funktionale Aufwertung:** Neue Nutzungen, kulturelle Einrichtungen, hochwertige Dienstleistungen, Gastronomie und Einzelhandel, „Leuchtturm-Projekte“.
+- **Symbolische Aufwertung (übergeordnet):** Das Image des Viertels ändert sich – durch Politik, Verwaltung, Medien, Wirtschaft, Kultur, Besucher und Bewohner. Sie wirkt über alle drei Dimensionen.
+
+- **Rent Gap:** Rent Gap (M10): Investoren sehen eine Lücke zwischen den heutigen Mieteinnahmen eines heruntergekommenen Hauses und den Einnahmen, die nach einer Sanierung möglich wären. Je größer die Lücke, desto lohnender ist die Sanierung – und desto stärker steigen danach die Mieten.
+
+## Gentrifizierung: Modellannahmen
+
+| Hausstufe | Laden | Miete (Annahme) |
+|---|---|---|
+| unsaniert | Kiosk, Imbiss, Leerstand | 6 €/m² |
+| angeeignet (Zwischennutzung) | Atelier in leerem Laden | 6,5 €/m² |
+| sanft renoviert | Off-Theater, Club, Café | 7,5 €/m² |
+| saniert | Restaurant, Galerie | 10,5 €/m² |
+| luxusmodernisiert, Dachausbau | Bar, Spezialgeschäft (Mode, Design) | 15 €/m² |
+
+- **Soziale Erhaltungssatzung (Milieuschutz)** (Zusatz, nicht im Buch): Luxusmodernisierung wird untersagt, Umwandlungen in Eigentum erschwert. Im Modell: Die Häuser erreichen die höchste Stufe nicht, untere Schichten bleiben eher.
+- **Mietpreisbremse** (Zusatz, nicht im Buch): Dämpft Mietsprünge bei Neuvermietung. Im Modell: Mieten steigen langsamer, die Aufwertung kommt etwas später. Die Wirkung in der Wirklichkeit ist umstritten und regional verschieden.
+- **Gemeinwohl-Wohnungen** (Zusatz, nicht im Buch): Genossenschaften, kommunale Wohnungen, Sozialbindung: 10 der 40 Häuser (grüne Fahne) bleiben bezahlbar und werden nur sanft renoviert.
+
+## Gentrifizierung: Lebendiges Diagramm (Lösungen)
+
+| Karte | Text | Gruppe | Phase | Bewegung | Erklärung |
+|---|---|---|---|---|---|
+| Ilse, 74 | Ich wohne seit 40 Jahren hier. Meine Wohnung hat noch Ofenheizung, im Haus stehen mehrere Wohnungen leer. Die Miete ist niedrig. | untere soziale Schichten | 1 | → bleibt | Ausgangslage: unsanierter Altbau, Leerstand, niedrige Mieten (M9: zentrale Lage, fehlendes wirtschaftliches Interesse). Die unteren Schichten sind die größte Gruppe. |
+| Familie Bauer | Unser Haus wird renoviert, die Miete steigt. Im Viertel finden wir nichts Bezahlbares mehr – wir ziehen an den Stadtrand. | untere soziale Schichten | 2 oder 3 | ↓ zieht weg | In den Phasen II und III der Pioniere sinkt der Anteil der unteren Schichten am stärksten (erster Invasions-Sukzessions-Zyklus). Wegzug wegen steigender Miete ist Verdrängung – aber nicht jeder Rückgang ist Verdrängung. |
+| Gerda, 80 | Ich bleibe in meiner alten Wohnung. Aber Bäcker und Drogerie sind weg, es gibt nur noch Concept Stores und teure Cafés. | untere soziale Schichten | 5 | → bleibt | Auch wer bleibt, erlebt Verdrängung: Die Nahversorgung für Alteingesessene verschwindet (funktionale Aufwertung, M7; Sterilisierung, M9). |
+| Jonas, 23, Kunststudent | In der leeren Fabrikhalle hinter dem Hof habe ich mir für wenig Geld ein Atelier eingerichtet. | Pioniere | 1 | ↑ zieht zu | Pioniere eignen sich leere Räume an (M9: Aneignung; Orte: Nischen, ehemalige Fabriken). |
+| Hausprojekt „Pionier-Straße 7“ | Unser besetztes Haus wird legalisiert. Wir gründen einen Verein und renovieren selbst. | Pioniere | 2 | → bleibt oder ↑ zieht zu | Legalisierung und sanfte Renovierung kennzeichnen die Aufwertung (M9, Stufe 2). |
+| Selin, 29 | Mit Freunden eröffne ich ein Off-Theater im ehemaligen Lager. Abends kommen Leute aus der ganzen Stadt. | Pioniere | 2 | ↑ zieht zu | Off-Theater, Clubs und Ateliers machen das Viertel bekannt (M9: Aufwertung) – der Beginn der symbolischen Aufwertung (M7). |
+| Paul, 31 | Nach der Modernisierung kann unsere WG die Miete nicht mehr zahlen. Wir ziehen in ein günstigeres Viertel weiter. | Pioniere | 4 | ↓ zieht weg | Im zweiten Zyklus verdrängen die Gentrifier vor allem die Pioniere – sie ziehen mit der „Gentrifizierungskarawane“ weiter (M5). |
+| Clara und Deniz | Wir sind Architekten und beziehen die erste sanierte Dachwohnung im Haus. Das Viertel ist gerade so lebendig! | Gentrifier | 3 | ↑ zieht zu | Erste Gentrifier kommen, wenn die Pioniere ihren Höchststand erreichen (Invasionsphase III der Pioniere = I der Gentrifier). |
+| Leon und Mia | Wir kaufen hier eine Eigentumswohnung als Altersvorsorge – die Preise steigen ja stetig. | Gentrifier | 4 | ↑ zieht zu | Umwandlung in Eigentum und Kapitalanlage (M8) kennzeichnen die Invasionsphase II der Gentrifier. |
+| Ines, 45, Journalistin | Ich ziehe ins In-Viertel: Design-Läden, Bars, Galerien – und eine sanierte Altbauwohnung. | Gentrifier | 5 | ↑ zieht zu | Medienelite und Freiberufler im neuen „In-Viertel“ (M9: Sterilisierung). |
+| Familie Hoffmann | Wir haben ein mittleres Einkommen. Unsere Mietwohnung wird in eine Eigentumswohnung umgewandelt – wir ziehen weg. | „Andere“ | 3 oder 4 oder 5 | ↓ zieht weg | Der Anteil der „Anderen“ sinkt von Anfang an, am Ende besonders stark – Umwandlung in Eigentum ist ein häufiger Grund. |
+| Nadine, 41 (Irritation) | Ich kam vor 15 Jahren als Grafikstudentin. Heute bin ich selbstständig, habe zwei Kinder und kaufe meine Wohnung. | Pioniere oder Gentrifier | 4 oder 5 | → bleibt | In-Situ-Gentrifizierung (M5): Eine Pionierin bleibt und wird selbst zur Gentrifierin. Das Modell mit festen Gruppen stößt hier an seine Grenze. |
+| Maklerin und Immobilienfonds | „Nach der Sanierung ist hier ein Vielfaches der heutigen Miete möglich.“ Der Fonds kauft heruntergekommene Häuser. | Akteur (wohnt nicht hier) | 3 oder 4 | – wohnt nicht im Viertel | Rent Gap (M10): Die Lücke zwischen heutiger und möglicher Miete lockt Investoren an – Auslöser der Sanierungen. |
+| Herr Weber, Schreibwarenladen | Nach 30 Jahren muss ich schließen. Die Gewerbemiete hat sich verdreifacht. | Akteur (wohnt nicht hier) | 4 oder 5 | ↓ zieht weg | Auch Gewerbe wird verdrängt; an seine Stelle treten Bars und Spezialgeschäfte (M9). |
+| Bezirksamt | Wir erlassen eine soziale Erhaltungssatzung (Milieuschutz) für das Viertel. | Akteur (wohnt nicht hier) | 3 oder 4 | – wohnt nicht im Viertel | Zusatz, nicht im Buch: Steuerung durch die Stadt kann Luxusmodernisierung und Umwandlung bremsen – am wirksamsten, bevor die Preise stark gestiegen sind. |
+| Vermieter mit Ferienwohnungen (Irritation) | Ich vermiete meine Wohnungen nur noch tageweise an Touristen. Das bringt mehr als normale Mieter. | Akteur (wohnt nicht hier) | 4 oder 5 | – wohnt nicht im Viertel | Touristische Gentrifizierung: Wohnungen gehen dem Markt ganz verloren. Diese Form kommt im Modell M3 nicht vor – eine Grenze des Modells. |
+
+## Gentrifizierung: Modell und Wirklichkeit
+
+| Phase | Berlin-Friedrichshain-Kreuzberg | Belege |
+|---|---|---|
+| 1 | Friedrichshain war ein Arbeiter-Stadtteil im Ostteil Berlins. Leere Räume wie Fabriken, Lager und Keller ziehen Künstler und Hausbesetzer an; das Künstlerhaus Bethanien in Kreuzberg steht für Kunst und Kultur in alten Gebäuden. | M1, M8, M9 |
+| 2 | Kreuzberg gilt als Ort bunter Kultur und alternativer Lebensmodelle; Friedrichshain hat die höchste Clubdichte, Kreative und Start-ups prägen Hinterhöfe und Ateliers. | M4 |
+| 3 | Investoren erkennen die Lücke zwischen heutiger und möglicher Miete und sanieren. Die Mieten in Berlin liegen deutlich über dem Bundesschnitt, obwohl die Kaufkraft darunter liegt. | M2, M10 |
+| 4 | Immobilienagenturen werben mit Eigentumswohnungen „im Herzen Berlins“ als wertbeständige Kapitalanlage im jungen, kreativen Friedrichshain. | M8 |
+| 5 | Laut Diercke ist der Bezirk inzwischen der teuerste der Stadt. Aus der Innenstadt ziehen per Saldo Menschen weg, an den Stadtrand ziehen Menschen zu – ein Hinweis auf Verdrängung, aber kein Beweis im Einzelfall. In Teilen bleiben Pioniere und gründen Familien (In-Situ). | Einleitung D 198, M5, M6 |
+
+Die Zuordnung zu den Phasen ist ein Vorschlag. Ergänzung Cornelsen (S. 114 f.): Berlin-Prenzlauer Berg mit der Rosenthaler Vorstadt zeigt einen ähnlichen Verlauf (Miete und Kaufkraft 1992–2020).
+
+| Beobachtung (Modelltest) | passt zu Phase |
+|---|---|
+| Viele leere Läden und Wohnungen, unsanierte Fassaden | 1 |
+| Ateliers, Off-Theater oder Clubs in alten Fabriken und Hinterhöfen | 1, 2 |
+| Szene-Cafés und Kneipen, die von Kreativen betrieben werden | 2 |
+| Baugerüste an vielen Häusern, Ankündigungen von Modernisierungen | 3, 4 |
+| Galerien, Restaurants und Lofts | 3, 4 |
+| Werbung für Eigentumswohnungen als Kapitalanlage | 4 |
+| Dachgeschossausbauten und luxussanierte Altbauten | 4, 5 |
+| Alteingesessene Läden (Bäcker, Schreibwaren) schließen | 4, 5 |
+| Bars und Spezialgeschäfte für Mode und Design | 5 |
+| Kaum noch günstige Wohnungen, sehr hohe Mieten | 5 |
+
+**Grenzen des Modells:**
+- **Keine feste Abfolge:** Reale Viertel durchlaufen die Phasen nicht zwingend vollständig oder in dieser Reihenfolge; ein Viertel kann in einer Phase stehen bleiben, Teile eines Stadtteils können in verschiedenen Phasen sein.
+- **Forschungsstand:** Schütz/Diller (2024, Erdkunde 78) prüfen das Phasenmodell des doppelten Invasions-Sukzessions-Zyklus: empirisch höchstens teilweise bestätigt, für die Schule aber als Denkmodell wertvoll. Kritik: genaue Anteile auf der y-Achse, starre Gruppen, fehlende Angebotsseite.
+- **Köln als Gegenbeispiel:** Eine Kölner Langzeitstudie in Deutz und Mülheim (Blasius/Friedrichs) fand keine erste Pionierwelle; zudem altern die Bewohner und wechseln die Gruppe.
+- **Gruppen sind nicht starr:** Pioniere werden selbst zu Gentrifiern (In-Situ, M5). Nicht alle Alteingesessenen gehören zu den unteren Schichten, und ein Rückgang einer Gruppe ist nicht automatisch Verdrängung.
+- **Angebotsseite:** Das Modell beschreibt vor allem die Nachfrage (wer zieht zu). Investoren, Zinsen, Eigentumsverhältnisse und Planungsrecht steuern den Verlauf mit – die Rent-Gap-Theorie (M10) ergänzt diese Sicht.
+- **Weitere Formen:** Nicht im Modell: Super-Gentrifizierung (Reiche verdrängen Wohlhabende), Neubau-Gentrifizierung und touristische Gentrifizierung durch Ferienwohnungen, etwa in Kreuzberg.

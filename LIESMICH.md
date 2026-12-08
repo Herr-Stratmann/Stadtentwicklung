@@ -46,6 +46,16 @@ Wenn der Schlüssel nicht funktioniert, läuft die Seite trotzdem: In NRW, Spani
 - **Leitbild-Detektiv:** Live-Luftbild wie das Quiz, sieben Fälle (Köln, Essen, Bielefeld-Sennestadt). Die Ausschnitte bitte vor dem Einsatz einmal durchklicken.
 - Notizen aus allen Modulen landen unter „Ergebnisse“.
 
+## Ansicht „Gentrifizierung“ (Bau 3, Stufe 1)
+
+Nach Diercke S. 198 f. (Wohnen im Kern der Stadt), ersetzt die frühere Einzeldatei `Gentrifizierung_3D-Modell.html`.
+- **Viertel im Wandel:** eigenes 3D-Altbauviertel (40 Häuser) über die fünf Phasen aus M3, Hauszustände nach M9, Ebenen Zustand/Miete/Bewohner, Figuren ziehen zu und weg. Haus antippen → Aufriss mit Wohnungen und Laden. Eingriffe der Stadt (gekennzeichnet „Zusatz, nicht im Buch“).
+- **Kurven (M3):** schematisches Diagramm ohne Zahlen, gekoppelt an die Zeit des Viertels; Zeitband (Ergänzung Cornelsen), Mietkurve (Annahme); Aufgabe 3: In-Situ-Kurve zeichnen, begründen, dann aufdecken – erst danach ist der In-Situ-Schalter im Viertel frei.
+- **Lebendiges Diagramm:** 16 Karten (Gruppe, Phase, Bewegung), Prüfen mit Erklärung; richtig gelegte Personen erscheinen im Viertel. „Karten drucken“ liefert Rollenkarten und Bodenplan ohne Lösungen.
+- **Modell und Wirklichkeit:** Berlin-Friedrichshain-Kreuzberg je Phase, M9-Zuordnung, Modelltest für ein eigenes Viertel, Grenzen des Modells, Aufgabe 4 mit Schreibstütze.
+- Lehrkraft-Hinweise und Lösungen stehen nicht auf der Seite, sondern im Projektdokument `Materialien/Lehrkraft_Gentrifizierung.md` bzw. im Fachinhalte-Dokument.
+- Noch nicht enthalten (Stufe 2): Rundgang zu Fuß und „Wohnung innen“.
+
 ## Inhalte ändern
 
 Alle Texte, Städte und Aufgaben stehen in `quellcode/daten/`. Nach Änderungen im Ordner `quellcode` ausführen: `npm install`, `npm test`, `node build.mjs` → neue Datei `dist/index.html`. Oder einfach mir die Änderung nennen.
