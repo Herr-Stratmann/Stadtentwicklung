@@ -1,6 +1,6 @@
 # Design Bau 2: Ansicht „Entwicklung“ (Köln)
 
-Stand: 08.12.2026, Entwurf zur Freigabe durch Florian.
+Stand: 08.12.2026, von Florian freigegeben (08.12.).
 Grundlage: Diercke Praxis S. 186–189 (Fotos von Florian, 08.12.), Florians Übersicht der Leitbilder (08.12.) und das bestehende Design (Abschnitt 3.2). Die Zeitleiste am unteren Rand der Diercke-Seiten gibt die Gliederung vor. Diercke-Abbildungen werden nicht übernommen. Texte formuliere ich selbst und belege sie mit „D 18x Mx“.
 
 ## 1. Zweck
@@ -87,7 +87,7 @@ Wahrzeichen mit Jahreszahlen, jede einzeln vor dem Bau zu prüfen:
 
 Sieben idealtypische Modelle. Namen und Jahre folgen Florians Übersicht:
 
-- 1889 Gartenstadt
+- 1898 Gartenstadt (Diercke und Florians Übersicht: 1889; Entscheidung Florian 08.12.: korrektes Jahr 1898)
 - 1933 Charta von Athen (Funktionstrennung)
 - 1945–1950er gegliederte und aufgelockerte Stadt (nach der Zerstörung im Weltkrieg; Funktionstrennung)
 - 1960er autogerechte Stadt, Urbanität durch Dichte
@@ -98,7 +98,7 @@ Daraus ergeben sich diese Modelle:
 
 | Leitbild | Zeit | Kern im Modell | Kölner bzw. weiteres Beispiel |
 |---|---|---|---|
-| Gartenstadt | 1889 (Howard; zum Jahr s. 9.) | Gartenstädte im Ring um eine Kernstadt, Grüngürtel, Bahnverbindung, Kleinhäuser mit Gärten | Köln-Vogelsang (D 186 Aufg. 6), Essen-Margarethenhöhe |
+| Gartenstadt | 1898 (Howard) | Gartenstädte im Ring um eine Kernstadt, Grüngürtel, Bahnverbindung, Kleinhäuser mit Gärten | Köln-Vogelsang (D 186 Aufg. 6), Essen-Margarethenhöhe |
 | Charta von Athen | 1933 | getrennte Zonen für Wohnen, Arbeiten, Freizeit und Verkehr | als Grundidee später Leitbilder |
 | gegliederte und aufgelockerte Stadt | 1945 bis 1950er-Jahre | Zeilenbauten im Grün, Nachbarschaftseinheiten, Funktionstrennung | Wiederaufbau Köln (Kandidat recherchieren) |
 | autogerechte Stadt | 1960er-Jahre | Stadtautobahn, Schneise durch die Altstadt, Parkhäuser, Kreuzungsbauwerk | Nord-Süd-Fahrt; geplante Autobahn am Aachener Weiher |
@@ -168,7 +168,7 @@ Die Technik ist dieselbe wie beim Luftbild-Quiz: Hilfen Luftbild → Karte → S
 
 Diese Punkte lege ich Florian vor, bevor die Texte final sind:
 - **Diercke-Zeitleiste „50 v. Chr.“:** Auf der Seite steht weiter 50 n. Chr. mit Hinweis.
-- **Gartenstadt 1889:** So steht es in Diercke D 187 M7 und in Florians Übersicht. Howards Buch „To-morrow“ erschien aber 1898. Frage an Florian: 1889 übernehmen oder 1898 mit Hinweis?
+- **Gartenstadt:** Diercke D 187 M7 nennt 1889; Howards Buch „To-morrow“ erschien 1898. Entscheidung Florian (08.12.): Die Seite nennt 1898.
 - **Charta von Athen 1933:** Das ist der Kongress, wie in Florians Übersicht. Diercke nennt die Veröffentlichung 1941; die Seite erwähnt das in einem Satz.
 - **Aufgabe 4 auf D 186 (Referat zu den „Vaubanschen Festungswerken“):** Kölns Befestigung von 1850 ist preußisch, nicht vaubansch. Auf der Seite steht „preußische Festungsstadt“.
 - Bauzeiten von Nord-Süd-Fahrt, Innerem Grüngürtel, Chorweiler, Vogelsang und Kranhäusern werden mit Quellen belegt.
