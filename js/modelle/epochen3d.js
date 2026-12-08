@@ -144,8 +144,8 @@ function spaetmittelalter() {
   };
 }
 
-// ---------- Frühe Neuzeit ----------
-function fruehe_neuzeit() {
+// ---------- Frühe Neuzeit: Festungsstadt ----------
+function festungsstadt() {
   const zufall = zufallsquelle(9);
   const stern = (ri, ra, n = 8) => Array.from({ length: n * 2 }, (_, k) => {
     const a = (k / (n * 2)) * 2 * Math.PI - Math.PI / 2, r = k % 2 === 0 ? ra : ri;
@@ -172,6 +172,90 @@ function fruehe_neuzeit() {
     ],
     mauern: [],
     etiketten: [E('Paradeplatz', 0, 3, 5, true), E('Bastion', 0, 8, -74, true), E('Wassergraben', 86, 2, 0), E('Straßengitter', -36, 9, 32), E('gleich hohe Häuser', 30, 9, -32)]
+  };
+}
+
+// ---------- Frühe Neuzeit: Residenzstadt (Fächer auf das Schloss, nach dem Vorbild Karlsruhe) ----------
+function residenzstadt() {
+  const zufall = zufallsquelle(21);
+  const T = { x: 0, z: -34 }, grad = Math.PI / 180, r0 = 40, r1 = 120, sektor = 50 * grad;
+  const pol = (r, a) => [T.x + r * Math.sin(a), T.z + r * Math.cos(a)];
+  const bogen = (r, von, bis, n = 20) => Array.from({ length: n + 1 }, (_, k) => pol(r, von + ((bis - von) * k) / n));
+  const g = { form: 'polygon', punkte: [...bogen(r1 + 2, -sektor, sektor), ...bogen(r0 - 2, sektor, -sektor)] };
+  // Länge eines Strahls bis zum Bildrand
+  const bisRand = a => Math.min(132, 124 / Math.max(Math.abs(Math.sin(a)), 1e-6), Math.cos(a) > 0 ? (88 - T.z) / Math.cos(a) : (-90 - T.z) / Math.cos(a));
+  const strassen = [], alleen = [];
+  for (let k = 0; k < 32; k++) {
+    const a = (k - 16) * 11.25 * grad;
+    if (Math.abs(k - 16) <= 4) strassen.push({ p: [pol(r0, a), pol(Math.min(r1 + 6, bisRand(a)), a)], b: k === 16 ? 6 : 4 });
+    else alleen.push({ p: [pol(8, a), pol(bisRand(a), a)], b: 2.2, farbe: '#d8cfb4' });
+  }
+  const platzwege = [-4, -3, -2, -1, 1, 2, 3, 4].map(k => ({ p: [pol(9, k * 11.25 * grad), pol(r0 - 3, k * 11.25 * grad)], b: 1.4, farbe: '#e8e0c8' }));
+  const zirkel = { p: bogen(r0, -55 * grad, 55 * grad), b: 5 };
+  const lange = { p: [[-124, T.z + 74], [124, T.z + 74]], b: 5 };
+  const wege = [...strassen, zirkel, lange, ...alleen, ...platzwege, { p: [pol(9, 0), pol(r0 - 3, 0)], b: 4, farbe: '#e8e0c8' }];
+  const frei = (x, z) => innerhalb(g, x, z, 2) && Math.hypot(x - T.x, z - T.z) > r0 + 3;
+  const haeuser = [];
+  // gleich hohe, traufständige Häuser entlang der Strahlen: Zeichen der Planung
+  haeuserEntlang([...strassen, zirkel, lange], wege, haeuser, zufall, { breit: 5, schritt: 5.4, tief: [7, 7], hoch: [7, 7, 1], erlaubt: frei, dach: 'traufe', wand: '#efe3cf', dachfarbe: F.ziegel, innen: true, abstand: 3.6 });
+  const fluegel = s => {
+    const dx = s * Math.SQRT1_2, dz = Math.SQRT1_2, mx = s * 15 + dx * 13, mz = -28 + dz * 13;
+    return [box(mx, 5, mz, 26, 10, 7, '#efe7d6', Math.atan2(dz, dx)), { typ: 'prisma', x: mx, y: 10, z: mz, b: 7, h: 4, t: 26, farbe: F.schiefer, winkel: Math.atan2(dx, dz) }];
+  };
+  return {
+    grenze: g,
+    flaechen: [
+      { form: 'rect', x0: -130, x1: 130, z0: -95, z1: 95, farbe: '#86a372' },                         // Wald (Hardtwald)
+      { form: 'polygon', punkte: g.punkte, farbe: '#d8d2c0' },                                         // Fächer: bebaute Stadt
+      { form: 'polygon', punkte: [pol(4, 0), ...bogen(r0 - 2.5, -sektor, sektor)], farbe: '#b9cf9c' }, // Schlossplatz
+      { form: 'rect', x0: -42, x1: 42, z0: -90, z1: -40, farbe: '#a9c98f' },                             // Schlossgarten
+      ...[[-36, -8], [8, 36]].flatMap(([a, b]) => [[-84, -64], [-60, -44]].map(([c, d]) => ({ form: 'rect', x0: a, x1: b, z0: c, z1: d, farbe: '#8fb878' })))
+    ],
+    wege, haeuser,
+    koerper: [
+      { typ: 'zylinder', x: T.x, y: 14, z: T.z, r: 3.6, h: 28, farbe: F.stein, turm: true },
+      { typ: 'kegel', x: T.x, y: 28, z: T.z, r: 4.2, h: 6, seiten: 12, farbe: '#6f8f7a' },
+      box(0, 6, -28, 30, 12, 9, '#efe7d6'), { typ: 'prisma', x: 0, y: 12, z: -28, b: 9, h: 5, t: 30, farbe: F.schiefer, winkel: Math.PI / 2 },
+      ...fluegel(1), ...fluegel(-1)
+    ],
+    mauern: [],
+    etiketten: [E('Schloss mit Turm', 26, 14, -20, true), E('Straßen laufen auf das Schloss zu', 40, 9, 58, true), E('Schlossgarten', -26, 3, -70),
+      E('Wald mit Alleen', 92, 3, -70), E('Schlossplatz', -16, 3, -6), E('gleich hohe Häuser', -64, 9, 30)]
+  };
+}
+
+// ---------- Frühe Neuzeit: Planstadt um einen großen Platz (nach dem Vorbild Freudenstadt) ----------
+function planstadt() {
+  const zufall = zufallsquelle(23);
+  const P = 42, ringe = [44, 62, 80];
+  const ring = d => ({ p: [[-d, -d], [d, -d], [d, d], [-d, d], [-d, -d]], b: 4 });
+  const wege = ringe.map(ring);
+  wege.push({ p: [[0, -P], [0, -92]], b: 6 }, { p: [[0, P], [0, 92]], b: 6 }, { p: [[-P, 0], [-127, 0]], b: 6 }, { p: [[P, 0], [127, 0]], b: 6 });
+  const g = { form: 'rect', x0: -82, z0: -82, x1: 82, z1: 82 };
+  const cheb = (x, z) => Math.max(Math.abs(x), Math.abs(z));
+  const frei = (x, z) => cheb(x, z) > P + 3 && cheb(x, z) < 79;
+  const haeuser = [];
+  // gleich große Parzellen, giebelständige Häuser in Zeilen parallel zum Platz (Mühlebrett)
+  haeuserEntlang(wege.slice(0, 3), wege, haeuser, zufall, { breit: 5, schritt: 5.4, tief: [6, 6], hoch: [8, 8, 1], erlaubt: frei, dach: 'giebel', wand: '#f1e6d2', dachfarbe: F.ziegel, innen: true, abstand: 3.6 });
+  const turm = (x, z) => [box(x, 12, z, 6, 24, 6, F.stein), { typ: 'kegel', x, y: 24, z, r: 4.2, h: 8, seiten: 4, farbe: F.schiefer }];
+  return {
+    grenze: g,
+    flaechen: [
+      { form: 'rect', x0: -84, x1: 84, z0: -84, z1: 84, farbe: F.garten },
+      { form: 'rect', x0: -P, x1: P, z0: -P, z1: P, farbe: F.platz, platz: true },
+      { form: 'rect', x0: -12, x1: 12, z0: -12, z1: 12, farbe: '#e2d6bb' }                           // geplantes Schloss
+    ],
+    wege, haeuser,
+    koerper: [
+      // Kirche als Winkelbau an einer Ecke des Platzes
+      box(-37, 6, 27, 8, 12, 24, '#e8dfcc'), { typ: 'prisma', x: -37, y: 12, z: 27, b: 8, h: 5, t: 24, farbe: F.ziegel, winkel: 0 },
+      box(-27, 6, 37, 24, 12, 8, '#e8dfcc'), { typ: 'prisma', x: -27, y: 12, z: 37, b: 8, h: 5, t: 24, farbe: F.ziegel, winkel: Math.PI / 2 },
+      ...turm(-37, 13), ...turm(-13, 37),
+      box(36, 6, -36, 12, 12, 10, '#efe7d6'), { typ: 'prisma', x: 36, y: 12, z: -36, b: 10, h: 5, t: 12, farbe: F.ziegel, winkel: Math.PI / 2 }
+    ],
+    mauern: [],
+    etiketten: [E('sehr großer Marktplatz', -16, 3, -24, true), E('Schloss geplant, nie gebaut', 4, 3, 6), E('Kirche (Winkelbau)', -40, 14, 46),
+      E('Rathaus', 36, 18, -36), E('Häuserzeilen wie ein Mühlebrett', -60, 10, -72, true), E('Achsenkreuz', 104, 3, -4)]
   };
 }
 
@@ -249,4 +333,5 @@ function jh20() {
   };
 }
 
-export const MODELLE = { roemerzeit, fruehmittelalter, hochmittelalter, spaetmittelalter, fruehe_neuzeit, industrialisierung, jh20 };
+export const FORMMODELLE = { festungsstadt, residenzstadt, planstadt };
+export const MODELLE = { roemerzeit, fruehmittelalter, hochmittelalter, spaetmittelalter, fruehe_neuzeit: festungsstadt, industrialisierung, jh20 };

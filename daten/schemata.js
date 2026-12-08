@@ -176,3 +176,45 @@ export const SCHEMATA = {
   industrialisierung: industrialisierung(),
   jh20: jh20()
 };
+
+// ---------- Frühe Neuzeit, Residenzstadt: Strahlen auf das Schloss (Fächer) ----------
+function residenzstadt() {
+  const id = 'sr2';
+  const cx = 120, cy = 34, r0 = 30, r1 = 112, grad = Math.PI / 180;
+  const pol = (r, a) => [cx + r * Math.sin(a), cy + r * Math.cos(a)];
+  const bogen = (r, von, bis, n = 24) => Array.from({ length: n + 1 }, (_, k) => pol(r, (von + ((bis - von) * k) / n) * grad));
+  const faecher = [...bogen(r1, -50, 50), ...bogen(r0, 50, -50)];
+  const form = `<polygon points="${faecher.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}"/>`;
+  let wege = '';
+  for (let k = -4; k <= 4; k++) wege += linie([pol(r0 - 4, k * 11.25 * grad), pol(r1 + 4, k * 11.25 * grad)], k === 0 ? 5 : 3);
+  wege += linie(bogen(r0 + 1, -55, 55), 4) + linie([[0, cy + 66], [W, cy + 66]], 4);
+  let wald = `<rect width="${W}" height="${H}" fill="#cfdcc3"/>`;
+  for (let k = 0; k < 32; k++) if (Math.abs(k - 16) > 4) wald += linie([[cx, cy], pol(260, (k - 16) * 11.25 * grad)], 1.4, '#ffffff');
+  const garten = `<rect x="${cx - 30}" y="0" width="60" height="${cy - 8}" fill="${GRUEN}"/>` +
+    linie([[cx - 30, 13], [cx + 30, 13]], 1.4, '#ffffff') + linie([[cx, 0], [cx, cy - 8]], 1.4, '#ffffff');
+  const platz = `<polygon points="${[[cx, cy], ...bogen(r0 - 1, -50, 50)].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="#e9f0e0"/>`;
+  const schloss = `<rect x="${cx - 18}" y="${cy - 6}" width="36" height="7" fill="${BAU}"/>` +
+    linie([[cx + 16, cy - 2], pol(26, 45 * grad)], 5, BAU) + linie([[cx - 16, cy - 2], pol(26, -45 * grad)], 5, BAU) +
+    `<circle cx="${cx}" cy="${cy - 3}" r="4" fill="${AKZENT}"/>`;
+  return svg(id, wald + garten + platz + stadt(id, form, wege) + schloss +
+    txt(cx + 26, cy + 4, 'Schloss', AKZENT, 9, 'start') + txt(cx, 10, 'Garten', '#2f5a2a', 8) + txt(30, 20, 'Wald mit Alleen', '#2f5a2a', 8, 'start') +
+    txt(W / 2, 162, 'Straßen laufen strahlenförmig auf das Schloss zu'), 'Schema Residenzstadt');
+}
+
+// ---------- Frühe Neuzeit, Planstadt: Häuserzeilen um einen sehr großen Platz (Mühlebrett) ----------
+function planstadt() {
+  const id = 'sp';
+  const cx = 120, cy = 80, a = 66, p = 33;
+  const form = `<rect x="${cx - a}" y="${cy - a}" width="${2 * a}" height="${2 * a}"/>`;
+  const ring = d => linie([[cx - d, cy - d], [cx + d, cy - d], [cx + d, cy + d], [cx - d, cy + d], [cx - d, cy - d]], 3);
+  let wege = `<rect x="${cx - p}" y="${cy - p}" width="${2 * p}" height="${2 * p}" fill="${WEG}"/>` + ring(p + 2) + ring(50) + ring(a);
+  wege += linie([[cx, 0], [cx, H]], 5) + linie([[0, cy], [W, cy]], 5);
+  // Rückseiten der Häuserzeilen (Hofstreifen) als feine Linien
+  wege += [p + 10, 58].map(d => linie([[cx - d, cy - d], [cx + d, cy - d], [cx + d, cy + d], [cx - d, cy + d], [cx - d, cy - d]], 0.8, '#777')).join('');
+  const kirche = `<rect x="${cx - p + 3}" y="${cy + p - 24}" width="6" height="21" fill="${BAU}"/><rect x="${cx - p + 3}" y="${cy + p - 9}" width="21" height="6" fill="${BAU}"/>`;
+  return svg(id, stadt(id, form, wege) + kirche +
+    txt(cx + 8, cy - 10, 'Marktplatz', AKZENT) + txt(cx - p + 22, cy + p - 13, 'Kirche', '#444', 8, 'start') +
+    txt(W / 2, 162, 'Häuserzeilen um einen sehr großen Platz (Mühlebrett)'), 'Schema Planstadt');
+}
+
+export const FORM_SCHEMATA = { residenzstadt: residenzstadt(), planstadt: planstadt() };

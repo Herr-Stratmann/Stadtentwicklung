@@ -11,13 +11,18 @@ export function pruefeDaten({ EPOCHEN, MERKMALE, STAEDTE, AUFGABEN }) {
 
   for (const id of EPOCHEN_IDS) if (!epochen.has(id)) fehler.push(`Epoche fehlt: ${id}`);
   for (const id of epochen) if (!EPOCHEN_IDS.includes(id)) fehler.push(`Unbekannte Epoche: ${id}`);
-  for (const e of EPOCHEN)
+  for (const e of EPOCHEN) {
     for (const m of e.merkmale) if (!merkmale.has(m)) fehler.push(`Epoche ${e.id}: unbekanntes Merkmal ${m}`);
+    for (const f of e.formen ?? [])
+      for (const m of f.merkmale) if (!merkmale.has(m)) fehler.push(`Epoche ${e.id}, Form ${f.id}: unbekanntes Merkmal ${m}`);
+  }
 
   for (const s of STAEDTE) {
     if (!s.belege?.some(b => b.startsWith('https://'))) fehler.push(`Stadt ${s.id}: kein https-Beleg`);
     for (const e of s.epochen) if (!epochen.has(e)) fehler.push(`Stadt ${s.id}: unbekannte Epoche ${e}`);
     for (const m of s.merkmale ?? []) if (!merkmale.has(m)) fehler.push(`Stadt ${s.id}: unbekanntes Merkmal ${m}`);
+    if (s.form && !EPOCHEN.some(e => s.epochen.includes(e.id) && (e.formen ?? []).some(f => f.id === s.form)))
+      fehler.push(`Stadt ${s.id}: unbekannte Form ${s.form}`);
     for (const l of [...(s.lage?.lagebedingt ?? []), ...(s.lage?.funktional ?? [])])
       if (!LAGEFAKTOR_IDS.includes(l)) fehler.push(`Stadt ${s.id}: unbekannter Lagefaktor ${l}`);
   }

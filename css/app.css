@@ -80,6 +80,8 @@ section, #beispiel { scroll-margin-top: 72px; }
 .schema { border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; max-width: 420px; }
 .schema svg { display: block; width: 100%; height: auto; }
 .modellrahmen { margin: 8px 0; }
+.formwahl { border-left: 4px solid var(--linie); padding: 2px 0 2px 12px; margin: 8px 0 12px; }
+.formwahl p { margin: 8px 0 0; }
 .buehne3d { position: relative; height: 380px; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; touch-action: none; background: #dfe6d5; }
 .buehne3d canvas { display: block; width: 100%; height: 100%; }
 .etikett3d { position: absolute; transform: translate(-50%, -100%); background: #fffe; border: 1px solid #0002; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: 600; pointer-events: none; white-space: nowrap; }

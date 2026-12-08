@@ -2,13 +2,16 @@
 import { zeigeKarte } from './karte.js';
 import { esc, $, ausschnittUm, beleg, statusText } from './dom.js';
 import { erstelleModellAnsicht, webglMoeglich } from './modell3d.js';
-import { MODELLE } from './modelle/epochen3d.js';
+import { MODELLE, FORMMODELLE } from './modelle/epochen3d.js';
 
 const EUROPA = { zentrum: [10, 50], zoom: { start: 4, min: 3, max: 7 }, grenzen: [[-15, 33], [35, 63]] };
 
 export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
   const merkmal = Object.fromEntries(MERKMALE.map(m => [m.id, m]));
   let epoche = EPOCHEN[0].id;
+  let form = null;   // gewählte Form innerhalb einer Epoche (z. B. Residenzstadt in der Frühen Neuzeit)
+  const aktuelleEpoche = () => EPOCHEN.find(x => x.id === epoche);
+  const aktuelleForm = () => aktuelleEpoche().formen?.find(f => f.id === form) ?? null;
   let stadtId = null;
   let europa = null;
   let marker = [];
@@ -42,7 +45,7 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     platz.replaceChildren(rahmen3d);
     try {
       if (!ansicht3d) { ansicht3d = erstelleModellAnsicht(rahmen3d.querySelector('.buehne3d')); ansicht3d.kippe(+kipper.value); }
-      ansicht3d.zeige(MODELLE[epoche]());
+      ansicht3d.zeige(form ? FORMMODELLE[form]() : MODELLE[epoche]());
     } catch (fehler) {
       console.warn('3D-Modell nicht verfügbar', fehler);
       ansicht3d = null;
@@ -51,7 +54,7 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
     }
   }
 
-  const staedteDerEpoche = () => STAEDTE.filter(s => s.epochen.includes(epoche));
+  const staedteDerEpoche = () => STAEDTE.filter(s => s.epochen.includes(epoche) && (!form || !s.form || s.form === form));
 
   function zeichneFilter() {
     $('epochen-filter').innerHTML = EPOCHEN.map(e =>
@@ -59,22 +62,29 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
   }
 
   function zeichneSteckbrief() {
-    const e = EPOCHEN.find(x => x.id === epoche);
+    const e = aktuelleEpoche();
+    const f = aktuelleForm();
     const staedte = staedteDerEpoche();
+    const merkmalIds = f ? f.merkmale : e.merkmale;
     $('steckbrief').innerHTML = `
       <h3>${esc(e.name)}</h3>
       <p class="leise">${esc(e.zeitraum)}</p>
       <p>${esc(e.kurz)}</p>
+      ${e.formen ? `<div class="formwahl">
+        <div class="chips" role="group" aria-label="Formen der Stadtgründung in dieser Epoche">${e.formen.map(x =>
+          `<button class="chip" data-form="${esc(x.id)}" aria-pressed="${x.id === form}">${esc(x.name)}</button>`).join('')}</div>
+        <p><strong>${esc(f.name)}</strong> <span class="leise">· Beispiel: ${esc(f.beispiel)}</span><br>${esc(f.text)}</p>
+      </div>` : ''}
       ${webglMoeglich() ? `<div class="chips" role="group" aria-label="Darstellung">
         <button class="chip" data-modus="3d" aria-pressed="${modus === '3d'}">3D-Modell</button>
         <button class="chip" data-modus="schema" aria-pressed="${modus === 'schema'}">Grundriss-Schema</button></div>` : ''}
-      <div id="modell-platz">${modus === 'schema' ? `<div class="schema" aria-label="Grundriss-Schema ${esc(e.name)} (eigene Zeichnung)">${e.schemaSvg}</div>` : ''}</div>
+      <div id="modell-platz">${modus === 'schema' ? `<div class="schema" aria-label="Grundriss-Schema ${esc(f ? f.name : e.name)} (eigene Zeichnung)">${f ? f.schemaSvg : e.schemaSvg}</div>` : ''}</div>
       <p class="leise">${modus === '3d' ? 'Modell: eigene, stark vereinfachte Rekonstruktion eines typischen Grundrisses, keine reale Stadt. Drehen mit einem Finger, verschieben mit zwei Fingern, zoomen mit Spreizen.' : 'Schema: eigene, stark vereinfachte Zeichnung'}</p>
-      <h3>Typische Merkmale im Grundriss</h3>
-      <ul class="merkmalliste">${e.merkmale.map(id => `<li>${esc(merkmal[id].text)}${merkmal[id].ergaenzt ? '<span class="etikett">nicht aus Diercke</span>' : ''}</li>`).join('')}</ul>
+      <h3>Typische Merkmale im Grundriss${f ? ` – ${esc(f.name)}` : ''}</h3>
+      <ul class="merkmalliste">${merkmalIds.map(id => `<li>${esc(merkmal[id].text)}${merkmal[id].ergaenzt ? '<span class="etikett">nicht aus Diercke</span>' : ''}</li>`).join('')}</ul>
       <p class="leise">Beleg: ${esc(e.quelle)}</p>
-      <div class="auftrag"><strong>Auftrag:</strong> Wähle eine Stadt dieser Epoche (Karte oder Liste). Vergleiche Schwarzplan und Luftbild mit dem Modell. Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.</div>
-      <div class="chips" role="group" aria-label="Städte dieser Epoche">${staedte.map(s =>
+      <div class="auftrag"><strong>Auftrag:</strong> Wähle eine Stadt ${f ? 'dieser Form' : 'dieser Epoche'} (Karte oder Liste). Vergleiche Schwarzplan und Luftbild mit dem Modell. Notiere drei Merkmale, die du wiederfindest, und begründe damit die Zuordnung zur Epoche.${e.formen ? ' Sieh dir danach alle Formen an: Was haben sie gemeinsam, worin unterscheiden sie sich?' : ''}</div>
+      <div class="chips" role="group" aria-label="Beispielstädte">${staedte.map(s =>
         `<button class="chip" data-stadt="${esc(s.id)}" aria-pressed="${s.id === stadtId}">${esc(s.name)}</button>`).join('')}</div>`;
     zeige3d();
   }
@@ -120,6 +130,7 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
 
   function waehleEpoche(id) {
     epoche = id;
+    form = aktuelleEpoche().formen?.[0].id ?? null;
     stadtId = null;
     zeichneFilter();
     zeichneSteckbrief();
@@ -129,6 +140,8 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
 
   function waehleStadt(id) {
     stadtId = id;
+    const s = STAEDTE.find(x => x.id === id);
+    if (form && s?.form) form = s.form;
     zeichneSteckbrief();
     setzeMarker();
     zeichneBeispiel();
@@ -142,6 +155,15 @@ export function erstelleEpochenModul({ EPOCHEN, MERKMALE, STAEDTE }) {
   $('steckbrief').addEventListener('click', ev => {
     const m = ev.target.closest('[data-modus]');
     if (m) { modus = m.dataset.modus; zeichneSteckbrief(); return; }
+    const fo = ev.target.closest('[data-form]');
+    if (fo) {
+      form = fo.dataset.form;
+      if (!staedteDerEpoche().some(x => x.id === stadtId)) stadtId = null;
+      zeichneSteckbrief();
+      setzeMarker();
+      zeichneBeispiel();
+      return;
+    }
     const b = ev.target.closest('[data-stadt]');
     if (b) waehleStadt(b.dataset.stadt);
   });

@@ -77,3 +77,26 @@ test('Stadt verweist auf unbekanntes Merkmal oder unbekannten Lagefaktor', () =>
   const e = basis(); e.STAEDTE[0].lage = { lagebedingt: ['sumpf'], funktional: [] };
   assert.ok(pruefeDaten(e).some(f => f.includes('s1') && f.includes('sumpf')));
 });
+
+test('Formen einer Epoche: unbekanntes Merkmal wird gemeldet', () => {
+  const d = basis();
+  d.EPOCHEN[4].formen = [{ id: 'f1', name: 'Form', beispiel: 'x', text: 'x', merkmale: ['m9'] }];
+  assert.ok(pruefeDaten(d).some(f => f.includes('f1') && f.includes('m9')));
+});
+
+test('Stadt mit Form, die es in ihren Epochen nicht gibt', () => {
+  const d = basis();
+  d.STAEDTE[0].form = 'xx';
+  assert.ok(pruefeDaten(d).some(f => f.includes('s1') && f.includes('xx')));
+});
+
+test('Frühe Neuzeit: drei Formen mit je mindestens einer Beispielstadt', () => {
+  const fn = EPOCHEN.find(e => e.id === 'fruehe_neuzeit');
+  assert.deepEqual(fn.formen.map(f => f.id), ['festungsstadt', 'residenzstadt', 'planstadt']);
+  for (const f of fn.formen) {
+    assert.ok(f.merkmale.length >= 2, `${f.id}: Merkmale`);
+    assert.ok(f.text.length > 40, `${f.id}: Text`);
+    assert.ok(f.schemaSvg.startsWith('<svg'), `${f.id}: Schema`);
+    assert.ok(STAEDTE.some(s => s.form === f.id), `${f.id}: keine Beispielstadt`);
+  }
+});
