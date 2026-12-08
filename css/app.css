@@ -35,6 +35,9 @@ a { color: var(--tief2); }
 body.reiter-entwicklung { --tief: #0b4643; --tief2: #0f5c5a; }
 body.reiter-entwicklung .kopf p { color: #cfeae6; }
 body.reiter-entwicklung .auftrag { background: #e8f3f1; }
+body.reiter-gentrifizierung { --tief: #4a2545; --tief2: #5e3159; }
+body.reiter-gentrifizierung .kopf p { color: #ecd9ea; }
+body.reiter-gentrifizierung .auftrag { background: #f4ebf3; }
 
 /* Modulleiste */
 .module { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linie); padding: 8px max(4vw, 16px); display: flex; gap: 6px; overflow-x: auto; }

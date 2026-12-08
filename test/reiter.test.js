@@ -22,3 +22,11 @@ test('Ergebnisse gehören zu beiden Reitern und bleiben im aktuellen', () => {
   assert.deepEqual(routeAusHash('#ergebnisse'), { reiter: 'entstehung', modul: 'ergebnisse' });
   assert.ok(MODULE_JE_REITER.entwicklung.includes('ergebnisse'));
 });
+
+test('Reiter Gentrifizierung: Einstieg, Module und Ergebnisse', () => {
+  assert.deepEqual(routeAusHash('#gentrifizierung'), { reiter: 'gentrifizierung', modul: 'viertel' });
+  assert.deepEqual(routeAusHash('#kurven'), { reiter: 'gentrifizierung', modul: 'kurven' });
+  assert.deepEqual(routeAusHash('#ld'), { reiter: 'gentrifizierung', modul: 'ld' });
+  assert.deepEqual(routeAusHash('#ergebnisse', 'gentrifizierung'), { reiter: 'gentrifizierung', modul: 'ergebnisse' });
+  assert.deepEqual(MODULE_JE_REITER.gentrifizierung, ['viertel', 'kurven', 'ld', 'wirklichkeit', 'ergebnisse']);
+});

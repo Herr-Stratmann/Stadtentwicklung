@@ -16,6 +16,7 @@
   <nav class="reiter" aria-label="Ansicht">
     <button data-reiter="entstehung" aria-pressed="true">Entstehung</button>
     <button data-reiter="entwicklung" aria-pressed="false">Entwicklung</button>
+    <button data-reiter="gentrifizierung" aria-pressed="false">Gentrifizierung</button>
   </nav>
 </header>
 
@@ -27,6 +28,10 @@
   <button data-modul="leitbilder" data-fuer="entwicklung" aria-pressed="false">2 Leitbilder</button>
   <button data-modul="zeitreise" data-fuer="entwicklung" aria-pressed="false">3 Zeitreise</button>
   <button data-modul="detektiv" data-fuer="entwicklung" aria-pressed="false">4 Leitbild-Detektiv</button>
+  <button data-modul="viertel" data-fuer="gentrifizierung" aria-pressed="false">1 Viertel im Wandel</button>
+  <button data-modul="kurven" data-fuer="gentrifizierung" aria-pressed="false">2 Kurven (M3)</button>
+  <button data-modul="ld" data-fuer="gentrifizierung" aria-pressed="false">3 Lebendiges Diagramm</button>
+  <button data-modul="wirklichkeit" data-fuer="gentrifizierung" aria-pressed="false">4 Modell und Wirklichkeit</button>
   <button data-modul="ergebnisse" aria-pressed="false">Ergebnisse</button>
   <button class="glossar-knopf" id="knopf-glossar">Fachbegriffe</button>
 </nav>
@@ -91,6 +96,34 @@
     </div>
   </section>
 
+  <section id="viertel" hidden>
+    <div class="einleitung">
+      <h2>Ein Viertel im Wandel</h2>
+      <p>Ein eigenes, stark vereinfachtes Modell eines Altbauviertels (keine reale Stadt). Schiebe die Zeit durch die fünf Phasen des Modells der Gentrifizierung (D 198 M3) und beobachte Häuser, Läden, Mieten und Bewohner. Tippe ein Haus an, um es im Aufriss zu sehen.</p>
+    </div>
+    <div id="gv-inhalt"></div>
+  </section>
+  <section id="kurven" hidden>
+    <div class="einleitung">
+      <h2>Das Modell der Gentrifizierung (M3)</h2>
+      <p>Die Kurven zeigen schematisch, wie sich die Anteile der Bewohnergruppen in einem Viertel verändern (nach D 198 M3, ohne genaue Werte).</p>
+    </div>
+    <div id="gk-inhalt"></div>
+  </section>
+  <section id="ld" hidden>
+    <div class="einleitung">
+      <h2>Lebendiges Diagramm: Wer kommt, wer bleibt, wer geht?</h2>
+      <p>Jede Karte erzählt von einem Menschen oder Akteur im Viertel. Ordne zu: Gruppe, Phase und Bewegung. Prüfe danach deine Zuordnung.</p>
+    </div>
+    <div id="ld-inhalt"></div>
+  </section>
+  <section id="wirklichkeit" hidden>
+    <div class="einleitung">
+      <h2>Modell und Wirklichkeit</h2>
+      <p>Passt das Modell zur Wirklichkeit? Prüfe es am Raumbeispiel Berlin-Friedrichshain-Kreuzberg (D 198 f.), an einem eigenen Viertel und an der Kritik aus der Forschung.</p>
+    </div>
+    <div id="gw-inhalt"></div>
+  </section>
   <section id="ergebnisse" hidden>
     <div class="einleitung">
       <h2>Meine Ergebnisse</h2>

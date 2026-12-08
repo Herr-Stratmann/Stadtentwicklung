@@ -24,6 +24,8 @@ import { HALTE, LEITBILDER, LEITBILD_MERKMALE } from '../daten/entwicklung.js';
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
 
+const platzhalter = () => ({ zeige() {}, verberge() {} });
+
 function start() {
   if (typeof maplibregl === 'undefined') {
     document.querySelector('main').insertAdjacentHTML('afterbegin',
@@ -37,22 +39,26 @@ function start() {
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
     ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
+    viertel: platzhalter(), kurven: platzhalter(), ld: platzhalter(), wirklichkeit: platzhalter(),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
   // Module, die auch ohne Kartenbibliothek laufen
-  const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise']);
+  const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise', 'viertel', 'kurven', 'ld', 'wirklichkeit']);
   let aktiv = null;
   let reiter = 'entstehung';
 
+  const KOPF = {
+    entstehung: ['Städte in Europa – Entstehung', 'Verschiedene Städte entstanden zu verschiedenen Zeiten und aus verschiedenen Gründen. Wie sich <em>eine</em> Stadt im Lauf der Zeit verändert, zeigt der Reiter „Entwicklung“.'],
+    entwicklung: ['Köln – Entwicklung einer Stadt', 'Wie hat sich <em>eine</em> Stadt über 2000 Jahre verändert? Phasen, Leitbilder und ihre Spuren im heutigen Köln (D 186–189).'],
+    gentrifizierung: ['Gentrifizierung – Wohnen im Kern der Stadt', 'Wie verändert sich ein innerstädtisches Altbauviertel, wenn es „entdeckt“ wird? Wer kommt, wer geht – und warum (D 198 f.)?']
+  };
   function setzeReiter(neu) {
     reiter = neu;
-    document.body.classList.toggle('reiter-entwicklung', neu === 'entwicklung');
+    for (const r of Object.keys(KOPF)) document.body.classList.toggle('reiter-' + r, r === neu && r !== 'entstehung');
     document.querySelectorAll('[data-reiter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reiter === neu)));
     document.querySelectorAll('.module [data-fuer]').forEach(b => { b.hidden = b.dataset.fuer !== neu; });
-    $('titel').textContent = neu === 'entwicklung' ? 'Köln – Entwicklung einer Stadt' : 'Städte in Europa – Entstehung';
-    $('untertitel').innerHTML = neu === 'entwicklung'
-      ? 'Wie hat sich <em>eine</em> Stadt über 2000 Jahre verändert? Phasen, Leitbilder und ihre Spuren im heutigen Köln (D 186–189).'
-      : 'Verschiedene Städte entstanden zu verschiedenen Zeiten und aus verschiedenen Gründen. Wie sich <em>eine</em> Stadt im Lauf der Zeit verändert, zeigt der Reiter „Entwicklung“.';
+    $('titel').textContent = KOPF[neu][0];
+    $('untertitel').innerHTML = KOPF[neu][1];
   }
 
   function zeigeModul(ziel) {
