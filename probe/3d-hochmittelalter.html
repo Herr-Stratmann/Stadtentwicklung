@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-Probe Hochmittelalter</title>
+<style>
+  :root { --tief: #0a2540; --akzent: #c0392b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f2ec; color: #1b1f24; }
+  header { background: var(--tief); color: #fff; padding: 12px 18px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  header p { margin: 2px 0 0; color: #cfe0f2; font-size: 14px; }
+  .buehne { position: relative; height: min(70vh, 640px); margin: 12px; border-radius: 10px; overflow: hidden; background: #dfe6d5; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .etikett { position: absolute; transform: translate(-50%, -100%); background: #fffe; border: 1px solid #0002; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: 600; pointer-events: none; white-space: nowrap; }
+  .etikett.rot { color: var(--akzent); }
+  .leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 12px 16px; }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; }
+  button[aria-pressed="true"] { background: var(--tief); color: #fff; border-color: var(--tief); }
+  label { display: flex; gap: 8px; align-items: center; }
+  input[type=range] { width: 200px; }
+  .fehler { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hochmittelalter: idealtypische Gründungsstadt (3D-Probe)</h1>
+  <p>Eigenes, stark vereinfachtes Modell. Ziehen zum Drehen, zwei Finger zum Zoomen.</p>
+</header>
+<div class="buehne" id="buehne"></div>
+<div class="leiste">
+  <label>Draufsicht <input type="range" id="kippen" min="0" max="100" value="0"> Schrägansicht</label>
+  <button id="etiketten" aria-pressed="true">Beschriftung</button>
+  <button id="zurueck">Ansicht zurücksetzen</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const buehne = document.getElementById('buehne');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  buehne.innerHTML = '<p class="fehler">3D-Darstellung ist hier nicht möglich (kein WebGL).</p>';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+buehne.append(renderer.domElement);
+
+const szene = new THREE.Scene();
+szene.background = new THREE.Color('#dfe6d5');
+const kamera = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+const steuerung = new OrbitControls(kamera, renderer.domElement);
+steuerung.enableDamping = true;
+steuerung.maxPolarAngle = Math.PI * 0.42;
+steuerung.minDistance = 80;
+steuerung.maxDistance = 420;
+
+szene.add(new THREE.HemisphereLight('#ffffff', '#7a8a6a', 1.1));
+const sonne = new THREE.DirectionalLight('#fff4e0', 1.6);
+sonne.position.set(-120, 220, 90);
+sonne.castShadow = true;
+sonne.shadow.mapSize.set(2048, 2048);
+Object.assign(sonne.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150 });
+szene.add(sonne);
+
+// Zufall mit festem Startwert: jedes Mal dasselbe Modell
+let saat = 7;
+const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
+
+// Grundriss (gleiche Maße wie das 2D-Schema): Ellipse, Tore, Hauptstraßen zum Markt
+const RX = 98, RZ = 62;
+const markt = { x0: -16, x1: 18, z0: -16, z1: 8 };
+const haupt = [
+  [[-98, 2], [-60, 0], [-25, -4], [-12, -6]],
+  [[98, -4], [60, -6], [28, -4], [14, -4]],
+  [[2, -62], [-2, -40], [-4, -18]],
+  [[4, 62], [6, 38], [4, 12]]
+];
+const gassen = [
+  [[-80, -20], [-50, -24], [-20, -30], [20, -32], [55, -28], [80, -20]],
+  [[-75, 24], [-40, 26], [-10, 28], [30, 30], [70, 22]],
+  [[-50, -50], [-48, -25], [-50, 0], [-46, 30], [-40, 52]],
+  [[50, -48], [46, -25], [48, 5], [42, 32], [38, 55]]
+];
+const innen = (x, z, rand = 0) => (x * x) / ((RX - rand) ** 2) + (z * z) / ((RZ - rand) ** 2) < 1;
+function abstandZuLinie(x, z, p) {
+  let best = Infinity;
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, az] = p[i], [bx, bz] = p[i + 1];
+    const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l));
+    best = Math.min(best, Math.hypot(x - (ax + t * dx), z - (az + t * dz)));
+  }
+  return best;
+}
+
+// Boden, Wege, Markt
+const boden = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshLambertMaterial({ color: '#cbd8bb' }));
+boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; szene.add(boden);
+const stadtboden = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshLambertMaterial({ color: '#b9cb98' }));
+stadtboden.scale.set(RX, RZ, 1); stadtboden.rotation.x = -Math.PI / 2; stadtboden.position.y = 0.05; stadtboden.receiveShadow = true; szene.add(stadtboden);
+const wegMat = new THREE.MeshLambertMaterial({ color: '#efe7d6' });
+function weg(p, breite) {
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, az] = p[i], [bx, bz] = p[i + 1];
+    const l = Math.hypot(bx - ax, bz - az);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(l + breite, breite), wegMat);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(bz - az, bx - ax);
+    m.position.set((ax + bx) / 2, 0.1, (az + bz) / 2); m.receiveShadow = true; szene.add(m);
+  }
+}
+haupt.forEach(p => weg(p, 7)); gassen.forEach(p => weg(p, 3.5));
+// Fernstraßen vor den Toren
+weg([[-180, 6], [-98, 2]], 6); weg([[98, -4], [190, -10]], 6); weg([[2, -62], [-6, -150]], 6); weg([[4, 62], [10, 160]], 6);
+const marktplatz = new THREE.Mesh(new THREE.PlaneGeometry(markt.x1 - markt.x0, markt.z1 - markt.z0), new THREE.MeshLambertMaterial({ color: '#f3ead6' }));
+marktplatz.rotation.x = -Math.PI / 2; marktplatz.position.set((markt.x0 + markt.x1) / 2, 0.12, (markt.z0 + markt.z1) / 2); marktplatz.receiveShadow = true; szene.add(marktplatz);
+
+// Häuser: schmale, tiefe Parzellen dicht an dicht entlang der Straßen, dahinter Hofgärten
+const kirchenFeld = { x0: 6, x1: 38, z0: 12, z1: 30 };
+const strassen = [...haupt.map(p => ({ p, b: 7 })), ...gassen.map(p => ({ p, b: 3.5 }))];
+const plaetze = [];
+const belegt = (x, z) => plaetze.some(h => Math.hypot(h.x - x, h.z - z) < 3.6);
+function erlaubt(x, z, eigene) {
+  if (!innen(x, z, 6)) return false;
+  if (x > markt.x0 - 1 && x < markt.x1 + 1 && z > markt.z0 - 1 && z < markt.z1 + 1) return false;
+  if (x > kirchenFeld.x0 && x < kirchenFeld.x1 && z > kirchenFeld.z0 && z < kirchenFeld.z1) return false;
+  return strassen.every(s => s === eigene || abstandZuLinie(x, z, s.p) > s.b / 2 + 4.2);
+}
+for (const s of strassen) {
+  for (let i = 0; i < s.p.length - 1; i++) {
+    const [ax, az] = s.p[i], [bx, bz] = s.p[i + 1];
+    const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
+    for (let t = 2; t < l; t += 4.3) {
+      for (const seite of [-1, 1]) {
+        const tief = 7 + zufall() * 3;
+        const off = s.b / 2 + tief / 2 + 0.4;
+        const x = ax + ux * t - uz * off * seite, z = az + uz * t + ux * off * seite;
+        if (!erlaubt(x, z, s) || belegt(x, z)) continue;
+        plaetze.push({ x, z, tief, winkel: Math.atan2(uz, ux) });
+      }
+    }
+  }
+}
+// Häuser rund um den Markt
+for (let x = markt.x0 + 2; x < markt.x1; x += 4.3) for (const z of [markt.z0 - 4.5, markt.z1 + 4.5])
+  if (!belegt(x, z) && strassen.every(s => abstandZuLinie(x, z, s.p) > s.b / 2 + 2)) plaetze.push({ x, z, tief: 8, winkel: 0 });
+const wand = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#f1e6d2' }), plaetze.length);
+const dachForm = new THREE.Shape(); dachForm.moveTo(-0.5, 0); dachForm.lineTo(0.5, 0); dachForm.lineTo(0, 0.6); dachForm.closePath();
+const dachGeo = new THREE.ExtrudeGeometry(dachForm, { depth: 1, bevelEnabled: false }); dachGeo.translate(0, 0, -0.5);
+const dach = new THREE.InstancedMesh(dachGeo, new THREE.MeshLambertMaterial({ color: '#a44a2c' }), plaetze.length);
+wand.castShadow = dach.castShadow = true; wand.receiveShadow = true;
+const hilf = new THREE.Object3D();
+plaetze.forEach(({ x, z, tief, winkel }, i) => {
+  const breit = 4.1, hoch = 5 + Math.floor(zufall() * 3) * 1.8;
+  // Giebel zur Straße: Firstlinie quer zur Straße
+  hilf.rotation.set(0, -winkel, 0);
+  hilf.position.set(x, hoch / 2, z); hilf.scale.set(breit, hoch, tief); hilf.updateMatrix(); wand.setMatrixAt(i, hilf.matrix);
+  hilf.position.set(x, hoch, z); hilf.scale.set(breit, 4, tief); hilf.updateMatrix(); dach.setMatrixAt(i, hilf.matrix);
+});
+szene.add(wand, dach);
+
+// Kirche mit Turm, Rathaus am Markt
+const stein = new THREE.MeshLambertMaterial({ color: '#c9c2b5' });
+const schiefer = new THREE.MeshLambertMaterial({ color: '#4b5563' });
+function koerper(geo, mat, x, y, z, ry = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; szene.add(m); return m; }
+koerper(new THREE.BoxGeometry(24, 11, 9), stein, 20, 5.5, 21);
+const kd = new THREE.Shape(); kd.moveTo(-5, 0); kd.lineTo(5, 0); kd.lineTo(0, 6); kd.closePath();
+const satteldach = new THREE.ExtrudeGeometry(kd, { depth: 25, bevelEnabled: false }); satteldach.translate(0, 0, -12.5); satteldach.rotateY(Math.PI / 2);
+koerper(satteldach, schiefer, 20, 11, 21);
+koerper(new THREE.BoxGeometry(7, 24, 7), stein, 35, 12, 21);
+koerper(new THREE.ConeGeometry(5, 12, 4), schiefer, 35, 30, 21, Math.PI / 4);
+koerper(new THREE.BoxGeometry(12, 9, 7), new THREE.MeshLambertMaterial({ color: '#d9b98c' }), 1, 4.5, -10);
+koerper(new THREE.ConeGeometry(8, 4, 4), new THREE.MeshLambertMaterial({ color: '#8b3a22' }), 1, 11, -10, Math.PI / 4).scale.set(1, 1, 0.6);
+
+// Stadtmauer entlang der Ellipse, Lücken an den Toren, Tortürme
+const mauerMat = new THREE.MeshLambertMaterial({ color: '#a59d8f' });
+const tore = haupt.map(p => p[0]);
+const N = 160;
+for (let i = 0; i < N; i++) {
+  const a0 = (i / N) * 2 * Math.PI, a1 = ((i + 1) / N) * 2 * Math.PI;
+  const x0 = RX * Math.cos(a0), z0 = RZ * Math.sin(a0), x1 = RX * Math.cos(a1), z1 = RZ * Math.sin(a1);
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+  if (tore.some(([tx, tz]) => Math.hypot(mx - tx, mz - tz) < 5)) continue;
+  const l = Math.hypot(x1 - x0, z1 - z0) + 0.3;
+  koerper(new THREE.BoxGeometry(l, 7, 2), mauerMat, mx, 3.5, mz, -Math.atan2(z1 - z0, x1 - x0));
+}
+tore.forEach(([x, z]) => {
+  const d = Math.hypot(x, z), nx = x / d, nz = z / d, ry = -Math.atan2(nz, nx) + Math.PI / 2;
+  koerper(new THREE.BoxGeometry(5, 13, 5), mauerMat, x - nz * 5, 6.5, z + nx * 5, ry);
+  koerper(new THREE.BoxGeometry(5, 13, 5), mauerMat, x + nz * 5, 6.5, z - nx * 5, ry);
+});
+
+// Burg auf einem Hügel nördlich vor der Stadt
+const huegel = new THREE.Mesh(new THREE.ConeGeometry(34, 26, 32), new THREE.MeshLambertMaterial({ color: '#9fb38a' }));
+huegel.position.set(-60, 13 - 1, -100); huegel.castShadow = huegel.receiveShadow = true; szene.add(huegel);
+koerper(new THREE.CylinderGeometry(5, 5, 16, 12), mauerMat, -60, 30, -100);
+koerper(new THREE.BoxGeometry(14, 7, 10), mauerMat, -52, 26, -100);
+weg([[-40, -66], [-55, -86]], 3);
+
+// Beschriftungen
+const ETIKETTEN = [
+  ['Markt', 1, 2, -4, true], ['Kirche', 30, 34, 21], ['Rathaus', 1, 14, -10], ['Tor', -98, 15, 2, true],
+  ['Stadtmauer (oval)', 60, 10, 48], ['Burg', -60, 40, -100], ['Fernstraße', -150, 2, 6], ['enge Gassen', -50, 9, 40]
+].map(([t, x, y, z, rot]) => {
+  const el = document.createElement('div'); el.className = 'etikett' + (rot ? ' rot' : ''); el.textContent = t; buehne.append(el);
+  return { el, pos: new THREE.Vector3(x, y, z) };
+});
+let etikettenAn = true;
+function setzeEtiketten() {
+  const r = buehne.getBoundingClientRect();
+  for (const { el, pos } of ETIKETTEN) {
+    const p = pos.clone().project(kamera);
+    const sichtbar = etikettenAn && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+    el.style.display = sichtbar ? 'block' : 'none';
+    if (sichtbar) { el.style.left = `${(p.x + 1) / 2 * r.width}px`; el.style.top = `${(1 - p.y) / 2 * r.height}px`; }
+  }
+}
+
+// Kamera: Draufsicht (0) bis Schrägansicht (100)
+const ABSTAND = 260;
+function kippe(wert) {
+  const winkel = (wert / 100) * (Math.PI * 0.40);           // 0 = senkrecht von oben
+  kamera.position.set(0, ABSTAND * Math.cos(winkel), ABSTAND * Math.sin(winkel) + 0.01);
+  steuerung.target.set(0, 0, 0);
+  kamera.lookAt(0, 0, 0);
+  steuerung.update();
+}
+document.getElementById('kippen').addEventListener('input', e => kippe(Number(e.target.value)));
+document.getElementById('zurueck').addEventListener('click', () => { document.getElementById('kippen').value = 0; kippe(0); });
+document.getElementById('etiketten').addEventListener('click', e => {
+  etikettenAn = !etikettenAn; e.currentTarget.setAttribute('aria-pressed', String(etikettenAn));
+});
+kippe(0);
+
+function groesse() {
+  const { width, height } = buehne.getBoundingClientRect();
+  renderer.setSize(width, height, false);
+  kamera.aspect = width / height; kamera.updateProjectionMatrix();
+}
+new ResizeObserver(groesse).observe(buehne);
+groesse();
+renderer.setAnimationLoop(() => { steuerung.update(); renderer.render(szene, kamera); setzeEtiketten(); });
+</script>
+</body>
+</html>
