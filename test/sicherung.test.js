@@ -64,3 +64,21 @@ test('Entwicklung: Detektiv-Ergebnisse mit Ort, Leitbild und Bewertung', () => {
 test('Entwicklung: ohne Einträge ein leerer Text', () => {
   assert.equal(baueEntwicklungstext({ notizen: {}, zeitreise: {} }, null, { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE }), '');
 });
+
+test('Gentrifizierung: Ergebnisse aller vier Module, leer wenn nichts bearbeitet', async () => {
+  const { baueGentritext } = await import('../js/sicherung.js');
+  const { LD_KARTEN } = await import('../daten/ld-karten.js');
+  const { M9_KARTEN, BEOBACHTUNGEN } = await import('../daten/gentri-wirklichkeit.js');
+  const D = { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN };
+  assert.equal(baueGentritext({ t: 0, schalter: {}, ld: {}, m9: {}, modelltest: [], notizen: {} }, D), '');
+  const g = {
+    t: 0, schalter: {}, modelltest: ['leerstand', 'ateliers'],
+    notizen: { viertel: 'Erst Pioniere, dann Gentrifier.', stellung: { urteil: 'Die Stadt gehört allen.' } },
+    insitu: { punkte: [20, 40, 50, 48, 46], notiz: 'Pioniere bleiben.', aufgedeckt: true },
+    ld: { antworten: { jonas: { gruppe: 'pioniere', phase: 1, bewegung: 'zu' } }, geprueft: { jonas: true } },
+    m9: { zuordnung: { a1: 1, o4: 2 }, geprueft: true }
+  };
+  const t = baueGentritext(g, D);
+  for (const teil of ['Gentrifizierung', 'Erst Pioniere, dann Gentrifier.', 'Pioniere bleiben.', 'Jonas, 23', 'Pioniere · Phase 1 · ↑ zieht zu · richtig', '1 von 12 richtig', 'Viele leere Läden', 'Phase 1', 'Die Stadt gehört allen.'])
+    assert.ok(t.includes(teil), teil);
+});

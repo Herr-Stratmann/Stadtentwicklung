@@ -1,12 +1,17 @@
 // Ergebnisse anzeigen, kopieren, drucken.
-import { baueSicherungstext, baueLagetext, baueEntwicklungstext } from './sicherung.js';
+import { baueSicherungstext, baueLagetext, baueEntwicklungstext, baueGentritext } from './sicherung.js';
 import { $ } from './dom.js';
 
-export function erstelleSicherungsModul({ EPOCHEN, MERKMALE, STAEDTE, LAGEFAKTOREN, ENTWICKLUNG }, speicher) {
+export function erstelleSicherungsModul({ EPOCHEN, MERKMALE, STAEDTE, LAGEFAKTOREN, ENTWICKLUNG, GENTRI }, speicher) {
   const entstehung = () => [baueSicherungstext(speicher.quiz, EPOCHEN, MERKMALE, STAEDTE), baueLagetext(speicher.lage, STAEDTE, LAGEFAKTOREN)].filter(Boolean).join('\n\n');
   const entwicklung = () => ENTWICKLUNG ? baueEntwicklungstext(speicher.entwicklung, speicher.detektiv, ENTWICKLUNG) : '';
+  const gentri = () => GENTRI && speicher.gentri ? baueGentritext(speicher.gentri, GENTRI) : '';
   // Der aktuelle Reiter steht zuerst
-  const text = () => (document.body.classList.contains('reiter-entwicklung') ? [entwicklung(), entstehung()] : [entstehung(), entwicklung()]).filter(Boolean).join('\n\n――――――――――\n\n');
+  const text = () => {
+    const teile = { entstehung: entstehung(), entwicklung: entwicklung(), gentrifizierung: gentri() };
+    const erst = ['entwicklung', 'gentrifizierung'].find(r => document.body.classList.contains('reiter-' + r)) ?? 'entstehung';
+    return [teile[erst], ...Object.entries(teile).filter(([r]) => r !== erst).map(([, t]) => t)].filter(Boolean).join('\n\n――――――――――\n\n');
+  };
 
   $('knopf-kopieren').addEventListener('click', async () => {
     const t = text();

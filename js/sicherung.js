@@ -1,4 +1,7 @@
 // Ergebnisse als reiner Text zum Kopieren oder Drucken (für das OneNote-Dossier).
+import { bewerteKarte } from './ld.js';
+import { bewerteM9, modelltest } from './wirklichkeit.js';
+import { insituRueckmeldung } from './kurvensvg.js';
 const ANSICHT_NAMEN = { luftbild: 'Luftbild', karte: 'Karte', schwarzplan: 'Schwarzplan' };
 
 export function baueSicherungstext(zustand, EPOCHEN, MERKMALE, STAEDTE) {
@@ -55,4 +58,37 @@ export function baueEntwicklungstext(entwicklung, detektiv, { HALTE, LEITBILDER,
     if (fall.length) abschnitte.push(`Leitbild-Detektiv\n\n${fall.join('\n\n')}`);
   }
   return abschnitte.length ? `Stadtentwicklung Köln – meine Ergebnisse\n\n${abschnitte.join('\n\n')}` : '';
+}
+
+// Gentrifizierung: Notiz Viertel, In-Situ-Zeichnung, Lebendiges Diagramm, M9, Modelltest, Stellungnahme.
+const LD_TEXT = {
+  gruppe: { untere: 'untere soziale Schichten', pioniere: 'Pioniere', gentrifier: 'Gentrifier', andere: '„Andere“', akteur: 'Akteur' },
+  bewegung: { zu: '↑ zieht zu', bleibt: '→ bleibt', weg: '↓ zieht weg', keine: '– wohnt nicht im Viertel' },
+  status: { richtig: 'richtig', teilweise: 'teilweise richtig', falsch: 'noch nicht richtig', unvollstaendig: 'unvollständig' }
+};
+
+export function baueGentritext(g, { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN }) {
+  const teile = [];
+  if (g.notizen?.viertel?.trim()) teile.push(`Prozess der Gentrifizierung (Aufg. 1):\n${g.notizen.viertel.trim()}`);
+  if (g.insitu && (g.insitu.notiz.trim() || g.insitu.aufgedeckt)) {
+    const verlauf = g.insitu.punkte.map((v, i) => i === 0 ? null : `Phase ${i}→${i + 1}: ${v > g.insitu.punkte[i - 1] + 1 ? 'steigt' : v < g.insitu.punkte[i - 1] - 1 ? 'fällt' : 'bleibt etwa gleich'}`).filter(Boolean).join(', ');
+    const r = insituRueckmeldung(g.insitu.punkte);
+    teile.push(`In-Situ-Gentrifizierung (Aufg. 3):\nMeine Pionierkurve: ${verlauf}.\nBegründung: ${g.insitu.notiz.trim() || '–'}${g.insitu.aufgedeckt ? `\nVergleich: ${r.ok ? 'passt zur In-Situ-Gentrifizierung.' : r.hinweise.join(' ')}` : ''}`);
+  }
+  const antworten = g.ld?.antworten ?? {};
+  const ld = LD_KARTEN.filter(k => antworten[k.id]).map(k => {
+    const a = antworten[k.id], s = g.ld.geprueft?.[k.id] ? ` · ${LD_TEXT.status[bewerteKarte(k, a).status]}` : '';
+    return `- ${k.name}: ${LD_TEXT.gruppe[a.gruppe] ?? '?'} · Phase ${a.phase ?? '?'} · ${LD_TEXT.bewegung[a.bewegung] ?? '?'}${s}`;
+  });
+  if (ld.length) teile.push(`Lebendiges Diagramm:\n${ld.join('\n')}`);
+  const z = g.m9?.zuordnung ?? {};
+  if (Object.keys(z).length) {
+    const r = bewerteM9(z);
+    teile.push(`Kulturentwicklung (M9):${g.m9.geprueft ? ` ${r.richtig} von ${r.gesamt} richtig.` : ''}\n${M9_KARTEN.filter(k => z[k.id]).map(k => `- ${k.text} → Stufe ${z[k.id]}`).join('\n')}`);
+  }
+  if (g.modelltest?.length) teile.push(`Modelltest:\n${BEOBACHTUNGEN.filter(b => g.modelltest.includes(b.id)).map(b => `- ${b.text}`).join('\n')}\n${modelltest(g.modelltest).text}`);
+  const st = g.notizen?.stellung ?? {};
+  const stTeile = [['akteure', 'Akteure und Interessen'], ['argumente', 'Argumente und Kriterien'], ['urteil', 'Urteil']].filter(([id]) => st[id]?.trim()).map(([id, n]) => `${n}: ${st[id].trim()}`);
+  if (stTeile.length) teile.push(`Stellungnahme „Wem gehört die Stadt?“ (Aufg. 4):\n${stTeile.join('\n')}`);
+  return teile.length ? `Gentrifizierung – Wohnen im Kern der Stadt (Diercke S. 198 f.)\n\n${teile.join('\n\n')}` : '';
 }

@@ -24,6 +24,8 @@ import { erstelleViertelModul } from './ui-viertel.js';
 import { erstelleKurvenModul } from './ui-kurven.js';
 import { erstelleLdModul } from './ui-ld.js';
 import { erstelleWirklichkeitsModul } from './ui-wirklichkeit.js';
+import { LD_KARTEN } from '../daten/ld-karten.js';
+import { M9_KARTEN, BEOBACHTUNGEN } from '../daten/gentri-wirklichkeit.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
 
@@ -41,7 +43,7 @@ function start() {
     epochen: erstelleEpochenModul(daten),
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
-    ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE } }, speicher),
+    ergebnisse: erstelleSicherungsModul({ ...daten, ENTWICKLUNG: { HALTE, LEITBILDER, LEITBILD_MERKMALE, AUSSCHNITTE }, GENTRI: { LD_KARTEN, M9_KARTEN, BEOBACHTUNGEN } }, speicher),
     viertel: erstelleViertelModul(speicher), kurven: erstelleKurvenModul(speicher), ld: erstelleLdModul(speicher), wirklichkeit: erstelleWirklichkeitsModul(speicher),
     koeln: erstelleKoelnModul({ HALTE, LEITBILDER }, speicher), leitbilder: erstelleLeitbildModul({ LEITBILDER, LEITBILD_MERKMALE }, speicher), zeitreise: erstelleZeitreiseModul({ AUSSCHNITTE }, speicher), detektiv: erstelleDetektivModul({ LEITBILDER, LEITBILD_MERKMALE, DETEKTIV_AUFGABEN }, speicher)
   };
