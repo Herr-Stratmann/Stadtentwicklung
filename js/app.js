@@ -12,8 +12,11 @@ import { erstelleLageModul } from './ui-lage.js';
 import { erstelleQuizModul } from './ui-quiz.js';
 import { erstelleSicherungsModul } from './ui-sicherung.js';
 import { esc, $ } from './dom.js';
+import { routeAusHash } from './reiter.js';
 
 const daten = { EPOCHEN, MERKMALE, LAGEFAKTOREN, STAEDTE, AUFGABEN };
+
+const platzhalter = () => ({ zeige() {}, verberge() {} });
 
 function start() {
   if (typeof maplibregl === 'undefined') {
@@ -27,17 +30,33 @@ function start() {
     epochen: erstelleEpochenModul(daten),
     lage: erstelleLageModul(daten, speicher),
     quiz: erstelleQuizModul(daten, speicher),
-    ergebnisse: erstelleSicherungsModul(daten, speicher)
+    ergebnisse: erstelleSicherungsModul(daten, speicher),
+    koeln: platzhalter(), leitbilder: platzhalter(), zeitreise: platzhalter(), detektiv: platzhalter()
   };
+  // Module, die auch ohne Kartenbibliothek laufen
+  const ohneKarte = new Set(['ergebnisse', 'epochen', 'koeln', 'leitbilder', 'zeitreise']);
   let aktiv = null;
+  let reiter = 'entstehung';
 
-  function zeigeModul(name) {
-    if (!module[name]) name = 'epochen';
+  function setzeReiter(neu) {
+    reiter = neu;
+    document.body.classList.toggle('reiter-entwicklung', neu === 'entwicklung');
+    document.querySelectorAll('[data-reiter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reiter === neu)));
+    document.querySelectorAll('.module [data-fuer]').forEach(b => { b.hidden = b.dataset.fuer !== neu; });
+    $('titel').textContent = neu === 'entwicklung' ? 'Köln – Entwicklung einer Stadt' : 'Städte in Europa – Entstehung';
+    $('untertitel').innerHTML = neu === 'entwicklung'
+      ? 'Wie hat sich <em>eine</em> Stadt über 2000 Jahre verändert? Phasen, Leitbilder und ihre Spuren im heutigen Köln (D 186–189).'
+      : 'Verschiedene Städte entstanden zu verschiedenen Zeiten und aus verschiedenen Gründen. Wie sich <em>eine</em> Stadt im Lauf der Zeit verändert, zeigt der Reiter „Entwicklung“.';
+  }
+
+  function zeigeModul(ziel) {
+    const { reiter: neuerReiter, modul: name } = routeAusHash('#' + ziel, reiter);
     if (aktiv && aktiv !== name) { module[aktiv].verberge(); $(aktiv).hidden = true; }
+    if (neuerReiter !== reiter || !aktiv) setzeReiter(neuerReiter);
     $(name).hidden = false;
-    document.querySelectorAll('[data-modul]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modul === name)));
+    document.querySelectorAll('.module [data-modul]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modul === name)));
     aktiv = name;
-    if (typeof maplibregl !== 'undefined' || name === 'ergebnisse' || name === 'epochen') {
+    if (typeof maplibregl !== 'undefined' || ohneKarte.has(name)) {
       try { module[name].zeige(); } catch (fehler) { console.error(fehler); }
     }
     try { if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name); } catch { /* Vorschau-Fenster ohne Verlauf */ }
@@ -52,8 +71,10 @@ function start() {
   $('glossar-liste').innerHTML = GLOSSAR.map(([b, d]) => `<dt>${esc(b)}</dt><dd>${esc(d)}</dd>`).join('');
   $('knopf-glossar').addEventListener('click', () => $('glossar').showModal());
   $('glossar-zu').addEventListener('click', () => $('glossar').close());
-  $('knopf-entwicklung').addEventListener('click', () => $('entwicklung-hinweis').showModal());
-  $('entwicklung-zu').addEventListener('click', () => $('entwicklung-hinweis').close());
+  document.querySelector('.reiter').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-reiter]');
+    if (b && b.dataset.reiter !== reiter) { zeigeModul(b.dataset.reiter); window.scrollTo({ top: 0 }); }
+  });
 
   zeigeModul(location.hash.slice(1) || 'epochen');
 }

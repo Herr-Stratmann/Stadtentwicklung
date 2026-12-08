@@ -11,18 +11,22 @@
 </head>
 <body>
 <header class="kopf">
-  <h1>Städte in Europa – Entstehung</h1>
-  <p>Verschiedene Städte entstanden zu verschiedenen Zeiten und aus verschiedenen Gründen. Wie sich <em>eine</em> Stadt im Lauf der Zeit verändert, folgt unter „Entwicklung“.</p>
+  <h1 id="titel">Städte in Europa – Entstehung</h1>
+  <p id="untertitel"></p>
   <nav class="reiter" aria-label="Ansicht">
-    <button class="aktiv-entstehung" aria-current="page">Entstehung</button>
-    <button class="entwicklung" id="knopf-entwicklung">Entwicklung (folgt)</button>
+    <button data-reiter="entstehung" aria-pressed="true">Entstehung</button>
+    <button data-reiter="entwicklung" aria-pressed="false">Entwicklung</button>
   </nav>
 </header>
 
 <nav class="module" aria-label="Module">
-  <button data-modul="epochen" aria-pressed="true">1 Epochen</button>
-  <button data-modul="lage" aria-pressed="false">2 Lagetypen</button>
-  <button data-modul="quiz" aria-pressed="false">3 Luftbild-Quiz</button>
+  <button data-modul="epochen" data-fuer="entstehung" aria-pressed="true">1 Epochen</button>
+  <button data-modul="lage" data-fuer="entstehung" aria-pressed="false">2 Lagetypen</button>
+  <button data-modul="quiz" data-fuer="entstehung" aria-pressed="false">3 Luftbild-Quiz</button>
+  <button data-modul="koeln" data-fuer="entwicklung" aria-pressed="false">1 Köln im Wandel</button>
+  <button data-modul="leitbilder" data-fuer="entwicklung" aria-pressed="false">2 Leitbilder</button>
+  <button data-modul="zeitreise" data-fuer="entwicklung" aria-pressed="false">3 Zeitreise</button>
+  <button data-modul="detektiv" data-fuer="entwicklung" aria-pressed="false">4 Leitbild-Detektiv</button>
   <button data-modul="ergebnisse" aria-pressed="false">Ergebnisse</button>
   <button class="glossar-knopf" id="knopf-glossar">Fachbegriffe</button>
 </nav>
@@ -91,6 +95,10 @@
     </div>
     <pre class="tafel" id="sicherung-text" style="white-space:pre-wrap;font:inherit;margin-top:12px"></pre>
   </section>
+  <section id="koeln" hidden><div class="einleitung"><h2>Köln im Wandel</h2><p>Folgt.</p></div></section>
+  <section id="leitbilder" hidden><div class="einleitung"><h2>Städtebauliche Leitbilder</h2><p>Folgt.</p></div></section>
+  <section id="zeitreise" hidden><div class="einleitung"><h2>Zeitreise</h2><p>Folgt.</p></div></section>
+  <section id="detektiv" hidden><div class="einleitung"><h2>Leitbild-Detektiv</h2><p>Folgt.</p></div></section>
 </main>
 
 <dialog id="glossar">
@@ -98,10 +106,6 @@
   <div class="dialog-inhalt"><dl id="glossar-liste"></dl></div>
 </dialog>
 
-<dialog id="entwicklung-hinweis">
-  <div class="dialog-kopf"><strong>Entwicklung</strong><button id="entwicklung-zu">Schließen</button></div>
-  <div class="dialog-inhalt"><p>Hier entsteht der zweite Teil: die Entwicklung <em>einer</em> Stadt (Köln) über Phasen, Leitbilder und Prozesse – von der Römerstadt bis zur nachhaltigen Stadtentwicklung (D 186–189).</p></div>
-</dialog>
 
 <footer>
   <p><strong>Quellen der Karten:</strong> Luftbilder: Esri, Maxar, Earthstar Geographics; Ersatz: Land NRW (dl-de/zero-2-0), IGN España (PNOA, CC BY 4.0), IGN France (Licence Ouverte). Karte und Schwarzplan: © OpenStreetMap-Mitwirkende, OpenFreeMap. Grundriss-Schemata: eigene Zeichnungen.</p>

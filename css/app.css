@@ -29,8 +29,12 @@ a { color: var(--tief2); }
 .kopf p { margin: 0 0 10px; max-width: 90ch; color: #cfe0f2; font-size: 15px; }
 .reiter { display: flex; gap: 6px; flex-wrap: wrap; }
 .reiter button { border: 0; border-radius: 10px 10px 0 0; min-height: 48px; padding: 10px 18px; font-weight: 600; }
-.reiter .aktiv-entstehung { background: var(--bg); color: var(--tief); }
-.reiter .entwicklung { background: var(--rost); color: #fff; opacity: .85; }
+.reiter button[aria-pressed="true"] { background: var(--bg); color: var(--tief); }
+.reiter button[data-reiter="entwicklung"][aria-pressed="false"] { background: #0f5c5a; color: #fff; }
+.reiter button[data-reiter="entstehung"][aria-pressed="false"] { background: #123a63; color: #fff; }
+body.reiter-entwicklung { --tief: #0b4643; --tief2: #0f5c5a; }
+body.reiter-entwicklung .kopf p { color: #cfeae6; }
+body.reiter-entwicklung .auftrag { background: #e8f3f1; }
 
 /* Modulleiste */
 .module { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linie); padding: 8px max(4vw, 16px); display: flex; gap: 6px; overflow-x: auto; }
