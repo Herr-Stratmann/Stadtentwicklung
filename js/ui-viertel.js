@@ -3,7 +3,8 @@ import { esc, $, mitFokus } from './dom.js';
 import { webglMoeglich } from './modell3d.js';
 import { erstelleViertelAnsicht } from './viertel3d.js';
 import { HAEUSER, STADTRAND, PIONIERSTRASSE } from './modelle/viertel.js';
-import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, bewegungZeigen, naechsterHalt, trendsInPhase } from './gentri.js';
+import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, naechsterHalt, trendsInPhase } from './gentri.js';
+import { stabileBelegung, umverteilen, erstelleAblauf, ablaufZustand, ruheZustand, phasenDauer, bilanzText } from './gentri-ablauf.js';
 import { kurvenSvg } from './kurvensvg.js';
 import { hausAufrissSvg } from './aufriss.js';
 import { heldenImViertel } from './ld.js';
@@ -16,7 +17,7 @@ export const neuerGentriZustand = () => ({ t: 0.5, schalter: {}, insituFrei: fal
 export function erstelleViertelModul(speicher) {
   speicher.gentri ??= neuerGentriZustand();
   const g = () => speicher.gentri;
-  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null, angesagtePhase = -1, vorher = null, aufrissSchluessel = null, modellAn = false, hervor = null, modellSchluessel = null;
+  let ansicht = null, ebene = 'zustand', gewaehlt = null, laeuft = null, letztePhase = -1, heldenSchluessel = null, angesagtePhase = -1, ablauf = null, tempo = 1, angesagterSchritt = null, aufrissSchluessel = null, modellAn = false, hervor = null, modellSchluessel = null;
 
   $('gv-inhalt').innerHTML = `
     <div class="gv-zeit">
@@ -24,18 +25,21 @@ export function erstelleViertelModul(speicher) {
       <div class="zeile">
         <button class="primaer" id="gv-abspielen">▶ Abspielen</button>
         <label class="leise gv-regler">Zeit <input type="range" id="gv-zeitregler" min="0" max="100" step="1" aria-label="Zeit im Modell"></label>
+        <div class="chips" id="gv-tempo" role="group" aria-label="Tempo">${[['0.5', 'Langsam'], ['1', 'Normal'], ['2', 'Schnell']].map(([v, n]) => `<button class="chip" data-tempo="${v}" aria-pressed="${v === '1'}">${n}</button>`).join('')}</div>
         <span id="gv-phase-anzeige" class="leise" aria-live="polite"></span>
       </div>
     </div>
     <div class="zwei koeln-zwei">
       <div class="klebt">
         <nav class="pfad" id="gv-pfad" aria-label="Ebene"></nav>
+        <p class="gv-schritt" id="gv-schritt" aria-live="polite"></p>
         <div class="buehne3d buehne-viertel" id="gv-buehne" role="application" aria-label="3D-Modell des Viertels, mit Finger oder Maus drehbar; Haus antippen für den Aufriss"></div>
         <div class="zeile">
           <div class="chips" id="gv-ebenen" role="group" aria-label="Darstellung">${[['zustand', 'Zustand der Häuser'], ['miete', 'Miete'], ['bewohner', 'Bewohner']].map(([id, n]) => `<button class="chip" data-ebene="${id}">${n}</button>`).join('')}</div>
           <button class="chip" id="gv-modell-knopf" aria-pressed="false" aria-controls="gv-modell">Modell (M3) einblenden</button>
           <div class="chips" id="gv-kamera" role="group" aria-label="Blick">${[['schraeg', 'Schräg'], ['oben', 'Von oben']].map(([id, n]) => `<button class="chip" data-kamera="${id}" aria-pressed="${id === 'schraeg'}">${n}</button>`).join('')}</div>
         </div>
+        <div class="gv-bilanz" id="gv-bilanz" hidden></div>
         <div class="gv-modell" id="gv-modell" hidden>
           <div id="gv-modell-svg"></div>
           <div class="chips" id="gv-gruppen" role="group" aria-label="Gruppe im Viertel verfolgen"></div>
@@ -50,8 +54,8 @@ export function erstelleViertelModul(speicher) {
       </div>
     </div>`;
 
-  function rechne() {
-    const { t, schalter } = g();
+  function rechne(t = g().t) {
+    const { schalter } = g();
     const stufen = HAEUSER.map(h => hausStufe(h, t, schalter));
     const faktor = m => schalter.bremse ? 6 + (m - 6) * 0.8 : m;
     const bewohner8 = verteileBewohner(t, schalter, HAEUSER, 8);
@@ -60,6 +64,45 @@ export function erstelleViertelModul(speicher) {
       mieten: stufen.map(s => faktor(HAUSSTUFEN[s].mieteAnnahme)), bewohner8,
       bewohner: bewohner8.map(w => [w[0], w[3], w[6]]), mitte: miete(t, schalter, HAEUSER)
     };
+  }
+
+  // Ablauf einer Phase: Start- und Zielzustand werden einmal berechnet, die Uhr treibt nur den Fortschritt p
+  // Eine Figur je Haus; die Belegung wird schrittweise fortgeschrieben, damit nur echte Zu- und Wegzüge sichtbar werden
+  // Nach einem Ablauf merkt sich der Anker dessen Endbelegung, damit die nächste Phase genau dort weitermacht.
+  const belegungsSpeicher = new Map();
+  let anker = null;
+  const roh = t => verteileBewohner(t, g().schalter, HAEUSER, 1).map(w => w[0]);
+  function belegung(t) {
+    const schluessel = JSON.stringify(g().schalter);
+    if (anker && anker.t === t && anker.schluessel === schluessel) return anker.b;
+    if (!belegungsSpeicher.has(schluessel)) belegungsSpeicher.set(schluessel, new Map());
+    return stabileBelegung(t, roh, belegungsSpeicher.get(schluessel));
+  }
+  function neuerAblauf(t0, t1) {
+    const r0 = rechne(t0), r1 = rechne(t1);
+    const neueStufe = HAUSSTUFEN.map((_, s) => r1.stufen.filter((x, i) => x === s && x > r0.stufen[i]).length);
+    return {
+      a: erstelleAblauf({ t0, t1, alt: belegung(t0), neu: umverteilen(belegung(t0), roh(t1)) }), p: 0, k: phaseAus(t1),
+      mieteVon: r0.mitte, mieteBis: r1.mitte,
+      haeuser: HAUSSTUFEN.map((h, s) => (neueStufe[s] ? `${neueStufe[s]} × ${h.name}` : '')).filter(Boolean).join(', ')
+    };
+  }
+  const euro = m => m.toFixed(1).replace('.', ',');
+  const figuren = n => (n === 1 ? '1 Figur' : `${n} Figuren`);
+  function schrittText(z, ab) {
+    const { a } = ab;
+    if (z.schritt === 1) return `Schritt 1 von 3 · Häuser verändern sich: ${ab.haeuser || 'kaum Veränderung'}. Miete im Mittel ${euro(ab.mieteVon)} → ${euro(ab.mieteBis)} €/m² (Annahme).`;
+    if (z.schritt === 2) return a.weg.length ? `Schritt 2 von 3 · Wegzug: ${figuren(a.weg.length)} mit ↓ ziehen nacheinander weg – an den Stadtrand. Ihre Plätze bleiben leer (Ring).` : 'Schritt 2 von 3 · Wegzug: In dieser Phase zieht niemand weg.';
+    if (z.schritt === 3) return a.zu.length ? `Schritt 3 von 3 · Zuzug: ${figuren(a.zu.length)} mit ↑ kommen über die Hauptstraße und ziehen in die leeren Wohnungen.` : 'Schritt 3 von 3 · Zuzug: In dieser Phase zieht niemand zu.';
+    return `Phase ${ab.k + 1} abgeschlossen – die Bilanz steht unter dem Modell.${ab.k < 4 ? ' Weiter mit ▶.' : ''}`;
+  }
+  function bilanzKarte(z, ab) {
+    return `<strong>Bilanz Phase ${ab.k + 1}: ${esc(PHASEN[ab.k].name)}</strong>
+      <dl><dt>↓ weggezogen</dt><dd>${esc(bilanzText(z.zaehler.weg, GRUPPEN))}</dd>
+        <dt>↑ zugezogen</dt><dd>${esc(bilanzText(z.zaehler.zu, GRUPPEN))}</dd>
+        <dt>Häuser</dt><dd>${esc(ab.haeuser || 'kaum verändert')}</dd>
+        <dt>Miete (Annahme)</dt><dd>${euro(ab.mieteVon)} → ${euro(ab.mieteBis)} €/m²</dd></dl>
+      <p class="leise">Eine Figur steht vereinfacht für die Bewohner eines Hauses. Nicht jeder Wegzug ist Verdrängung.</p>`;
   }
 
   function steckbrief(k, r) {
@@ -100,7 +143,7 @@ export function erstelleViertelModul(speicher) {
     const teile = ebene === 'zustand' ? HAUSSTUFEN.map((h, s) => punkt(STUFEN_FARBEN[s], h.name)).concat(punkt('#e0a800', 'Gerüst: Sanierung läuft'))
       : ebene === 'miete' ? [`<span class="legende-eintrag">Dachfarbe = Miete (Annahme): <span class="mietskala"></span> 6 → 15 €/m²</span>`]
         : [];
-    return teile.join('') + `<div class="leise">Figuren = Bewohner: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} Figuren, die von links ins Viertel laufen, ziehen zu; Figuren, die zum Stadtrand laufen, ziehen weg – nicht jeder Wegzug ist Verdrängung.</div>`;
+    return teile.join('') + `<div class="leise">Jede Figur steht vereinfacht für die Bewohner eines Hauses: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} ↓ über dem Dach = Bewohner ziehen weg (an den Stadtrand) · ↑ = neu zugezogen (von links über die Hauptstraße) · Ring = Wohnungen gerade leer. Nicht jeder Wegzug ist Verdrängung.</div>`;
   }
 
   function schalterTafel() {
@@ -113,10 +156,20 @@ export function erstelleViertelModul(speicher) {
   }
 
   function zeichne() {
+    const lage = ablauf ? ablaufZustand(ablauf.a, ablauf.p) : null;
+    if (lage) g().t = lage.t;
     const { t } = g(), k = phaseAus(t), r = rechne();
-    const jetzt = { t, schalter: { ...g().schalter } };
-    const uebergang = !!vorher && bewegungZeigen(vorher, jetzt);
-    vorher = jetzt;
+    const figurenLage = lage ?? ruheZustand(belegung(t));
+    const schritt = lage ? schrittText(lage, ablauf) : '';
+    if (schritt !== angesagterSchritt) { angesagterSchritt = schritt; $('gv-schritt').textContent = schritt; $('gv-schritt').hidden = !schritt; }
+    $('gv-bilanz').hidden = !(lage && lage.schritt === 4);
+    if (lage && lage.schritt === 4 && !$('gv-bilanz').dataset.fertig) { $('gv-bilanz').innerHTML = bilanzKarte(lage, ablauf); $('gv-bilanz').dataset.fertig = '1'; }
+    if (!(lage && lage.schritt === 4)) delete $('gv-bilanz').dataset.fertig;
+    const zeilen = zahlen => (Object.keys(zahlen).length ? bilanzText(zahlen, GRUPPEN).split(', ').join('\n') : '–');
+    const zaehlerText = lage && lage.schritt >= 2 ? {
+      weg: `↓ weggezogen:\n${zeilen(lage.zaehler.weg)}`,
+      zu: lage.schritt >= 3 ? `↑ zugezogen:\n${zeilen(lage.zaehler.zu)}` : null
+    } : null;
     $('gv-zeitregler').value = Math.round(t * 20);
     $('gv-zeitregler').setAttribute('aria-valuetext', `Phase ${k + 1}: ${PHASEN[k].name}`);
     document.querySelectorAll('#gv-phasen [data-phase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.phase === k)));
@@ -142,7 +195,7 @@ export function erstelleViertelModul(speicher) {
     letztePhase = gewaehlt ? -1 : k;
     $('gv-legende').innerHTML = legende();
     if (modellAn) zeichneModell(k);
-    ansicht?.setze({ ...r, ebene, gemeinwohl: !!g().schalter.gemeinwohl, gewaehlt }, { uebergang });
+    ansicht?.setze({ ...r, figuren: figurenLage, zaehlerText, ebene, gemeinwohl: !!g().schalter.gemeinwohl, gewaehlt });
     const h = g().ldImViertel === false ? [] : heldenImViertel(g().ld.antworten ?? {}, LD_KARTEN, t, g().ld.geprueft ?? {});
     const schluessel = h.map(x => `${x.id}:${x.gruppe}:${x.bewegung}`).join();
     if (ansicht && schluessel !== heldenSchluessel) { heldenSchluessel = schluessel; ansicht.helden(h); }
@@ -164,32 +217,45 @@ export function erstelleViertelModul(speicher) {
       + (eingriff ? ' Hinweis: Die Eingriffe der Stadt verändern das Viertel; das Diagramm zeigt das Grundmodell.' : '');
   }
 
-  function setzeZeit(t) { g().t = Math.max(0, Math.min(5, t)); zeichne(); }
-  function stoppe() { if (laeuft) cancelAnimationFrame(laeuft.id); laeuft = null; $('gv-abspielen').textContent = '▶ Abspielen'; }
+  // Manuelle Zeitänderung verwirft einen laufenden oder fertigen Ablauf
+  function verwirf() { ablauf = null; stoppe(); }
+  function setzeZeit(t) { verwirf(); g().t = Math.max(0, Math.min(5, t)); zeichne(); }
+  function stoppe() {
+    if (laeuft) cancelAnimationFrame(laeuft.id);
+    laeuft = null;
+    $('gv-abspielen').textContent = ablauf && ablauf.p < 1 ? '▶ Weiter' : '▶ Abspielen';
+  }
   function spiele() {
-    if (g().t >= 5) { g().t = 0; vorher = null; }
-    const ziel = naechsterHalt(g().t);
+    if (!ablauf || ablauf.p >= 1) {
+      if (g().t >= 5) g().t = 0;
+      const t0 = g().t, halt = naechsterHalt(t0);
+      ablauf = neuerAblauf(t0, halt < 5 ? halt - 0.001 : 5);
+    }
     let zuletzt = performance.now();
     $('gv-abspielen').textContent = '⏸ Anhalten';
     const schritt = jetzt => {
-      const neu = Math.min(ziel, g().t + (Math.max(0, jetzt - zuletzt) / 1000) * 0.3);
+      ablauf.p = Math.min(1, ablauf.p + Math.max(0, jetzt - zuletzt) / phasenDauer(tempo));
       zuletzt = Math.max(zuletzt, jetzt);
-      if (neu >= ziel) {
-        // Halt kurz vor der Grenze: Anzeige und gespeicherte Zeit bleiben in derselben Phase
-        setzeZeit(ziel < 5 ? ziel - 0.001 : 5);
+      zeichne();
+      if (ablauf.p >= 1) {
+        anker = { t: ablauf.a.t1, schluessel: JSON.stringify(g().schalter), b: ablauf.a.neu };
         stoppe();
-        if (ziel < 5) $('gv-phase-anzeige').textContent += ' – Halt: Weiter mit ▶';
+        if (ablauf.k < 4) $('gv-phase-anzeige').textContent += ' – Halt: Weiter mit ▶';
         return;
       }
-      setzeZeit(neu);
       laeuft.id = requestAnimationFrame(schritt);
     };
     laeuft = { id: requestAnimationFrame(schritt) };
   }
 
-  $('gv-phasen').addEventListener('click', ev => { const b = ev.target.closest('[data-phase]'); if (b) { stoppe(); setzeZeit(+b.dataset.phase + 0.6); } });
-  $('gv-zeitregler').addEventListener('input', ev => { stoppe(); setzeZeit(+ev.target.value / 20); });
+  $('gv-phasen').addEventListener('click', ev => { const b = ev.target.closest('[data-phase]'); if (b) { setzeZeit(+b.dataset.phase + 0.6); } });
+  $('gv-zeitregler').addEventListener('input', ev => setzeZeit(+ev.target.value / 20));
   $('gv-abspielen').addEventListener('click', () => (laeuft ? stoppe() : spiele()));
+  $('gv-tempo').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-tempo]'); if (!b) return;
+    tempo = +b.dataset.tempo;
+    document.querySelectorAll('#gv-tempo [data-tempo]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
   $('gv-ebenen').addEventListener('click', ev => { const b = ev.target.closest('[data-ebene]'); if (b) { ebene = b.dataset.ebene; zeichne(); } });
   $('gv-kamera').addEventListener('click', ev => {
     const b = ev.target.closest('[data-kamera]'); if (!b) return;
@@ -217,7 +283,7 @@ export function erstelleViertelModul(speicher) {
   $('gv-tafel').addEventListener('input', ev => { if (ev.target.id === 'gv-notiz') g().notizen.viertel = ev.target.value; });
   $('gv-schalter').addEventListener('change', ev => {
     const c = ev.target.closest('[data-schalter]'); if (!c) return;
-    g().schalter[c.dataset.schalter] = c.checked; letztePhase = -1; zeichne();
+    g().schalter[c.dataset.schalter] = c.checked; letztePhase = -1; verwirf(); zeichne();
   });
 
   return {
@@ -236,6 +302,6 @@ export function erstelleViertelModul(speicher) {
       letztePhase = -1;
       zeichne();
     },
-    verberge() { stoppe(); ansicht?.zerstoere(); ansicht = null; heldenSchluessel = null; vorher = null; }
+    verberge() { verwirf(); ansicht?.zerstoere(); ansicht = null; heldenSchluessel = null; }
   };
 }

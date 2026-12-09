@@ -256,3 +256,15 @@ footer { padding: 20px max(4vw, 16px) 40px; color: var(--leise); font-size: 14px
 .glossar-suche input { width: 100%; max-width: 420px; font-size: 16px; padding: 8px 10px; border: 1px solid var(--linie); border-radius: 8px; margin-top: 4px; }
 .glossar-bereich { margin: 16px 0 6px; font-size: 17px; color: var(--tief); border-bottom: 1px solid var(--linie); padding-bottom: 3px; }
 .glossar-bereich:first-child { margin-top: 4px; }
+/* Viertel im Wandel: Ablauf in drei Schritten */
+.gv-schritt { margin: 0 0 6px; padding: 6px 10px; background: var(--karte); border-left: 4px solid #e0a800; border-radius: 4px; font-size: 15px; min-height: 1.4em; }
+.gv-schritt[hidden] { display: none; }
+.gv-bilanz { background: var(--karte); border: 1px solid var(--linie); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+.gv-bilanz[hidden] { display: none; }
+.gv-bilanz dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0; }
+.gv-bilanz dt { font-weight: 600; }
+.gv-bilanz dd { margin: 0; }
+.etikett3d.zaehler { font-weight: 600; background: #fffbe6; border-color: #e0a800; }
+.etikett3d.zaehler { white-space: pre-line; width: max-content; line-height: 1.3; padding: 3px 8px; }
+.etikett3d.zaehler.weg { transform: translate(-100%, -100%); }
+.etikett3d.zaehler.zu { transform: translate(0, -100%); }

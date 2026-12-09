@@ -1,19 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { belegungAus, erstelleAblauf, ablaufZustand, ruheZustand, phasenDauer, bilanzText, SCHRITTE } from '../js/gentri-ablauf.js';
+import { erstelleAblauf, ablaufZustand, ruheZustand, phasenDauer, bilanzText, SCHRITTE } from '../js/gentri-ablauf.js';
 import { GRUPPEN } from '../daten/gentrifizierung.js';
 
 const alt = ['untere', 'untere', 'andere', 'pioniere', 'untere'];
 const neu = ['pioniere', 'untere', 'pioniere', 'pioniere', 'andere'];
 const a = erstelleAblauf({ t0: 1, t1: 1.999, alt, neu });
-
-test('belegungAus: Mehrheitsgruppe je Haus, bei Gleichstand die zuerst vorkommende', () => {
-  assert.deepEqual(belegungAus([
-    ['untere', 'untere', 'pioniere', 'untere', 'andere', 'untere', 'untere', 'untere'],
-    ['pioniere', 'gentrifier', 'gentrifier', 'pioniere', 'andere', 'andere', 'andere', 'pioniere'],
-    ['gentrifier', 'gentrifier', 'gentrifier', 'gentrifier', 'untere', 'untere', 'untere', 'untere']
-  ]), ['untere', 'pioniere', 'gentrifier']);
-});
 
 test('erstelleAblauf: Wegzug und Zuzug nur bei Häusern mit neuer Mehrheit, aufsteigend', () => {
   assert.deepEqual(a.weg, [0, 2, 4]);
@@ -105,6 +97,48 @@ test('ruheZustand: alle besetzt, keine Marker, keine Läufer', () => {
 });
 
 test('bilanzText: Anzahl mit Gruppennamen, in Reihenfolge der Gruppen; „niemand“ ohne Wanderung', () => {
-  assert.equal(bilanzText({ andere: 1, untere: 3 }, GRUPPEN), '3 untere soziale Schichten, 1 „Andere“');
+  assert.equal(bilanzText({ andere: 1, untere: 3 }, GRUPPEN), '3 × untere soziale Schichten, 1 × „Andere“');
   assert.equal(bilanzText({}, GRUPPEN), 'niemand');
+});
+
+import { umverteilen, stabileBelegung } from '../js/gentri-ablauf.js';
+import { verteileBewohner } from '../js/gentri.js';
+import { HAEUSER } from '../js/modelle/viertel.js';
+
+const zaehle = l => l.reduce((m, g) => (m[g] = (m[g] || 0) + 1, m), {});
+
+test('umverteilen: Zielanteile stimmen, nur Nettowanderung – keine Gruppe zieht zugleich weg und zu', () => {
+  const alt = ['untere', 'andere', 'andere', 'untere', 'andere', 'pioniere'];
+  const ziel = ['pioniere', 'untere', 'andere', 'pioniere', 'untere', 'andere'];   // umsortiert: untere 2, andere 2, pioniere 2
+  const neu = umverteilen(alt, ziel);
+  assert.deepEqual(zaehle(neu), zaehle(ziel));
+  const weg = new Set(alt.filter((g, i) => g !== neu[i])), zu = new Set(neu.filter((g, i) => g !== alt[i]));
+  assert.ok([...weg].every(g => !zu.has(g)), `weg ${[...weg]} / zu ${[...zu]}`);
+  assert.equal(alt.filter((g, i) => g !== neu[i]).length, 1, 'nur ein Haus wechselt (andere → pioniere)');
+});
+
+test('umverteilen: Häuser mit gleicher Gruppe in alt und ziel bleiben unverändert', () => {
+  const neu = umverteilen(['untere', 'untere', 'andere'], ['untere', 'pioniere', 'andere']);
+  assert.deepEqual(neu, ['untere', 'pioniere', 'andere']);
+});
+
+test('stabileBelegung im Modellviertel: Anteile wie im Modell, „Andere“ ziehen nie zu', () => {
+  const roh = t => verteileBewohner(t, {}, HAEUSER, 1).map(w => w[0]);
+  const cache = new Map();
+  let vorher = stabileBelegung(0, roh, cache);
+  assert.deepEqual(vorher, roh(0));
+  for (let t = 0.25; t <= 5; t += 0.25) {
+    const jetzt = stabileBelegung(t, roh, cache);
+    assert.deepEqual(zaehle(jetzt), zaehle(roh(t)), `t = ${t}`);
+    assert.ok(!jetzt.some((g, i) => g === 'andere' && vorher[i] !== 'andere'), `t = ${t}`);
+    vorher = jetzt;
+  }
+});
+
+test('stabileBelegung mit Eingriffen: Anteile stimmen zu jeder Zeit', () => {
+  for (const schalter of [{ milieuschutz: true }, { bremse: true }, { gemeinwohl: true }, { insitu: true }, { milieuschutz: true, bremse: true, gemeinwohl: true }]) {
+    const roh = t => verteileBewohner(t, schalter, HAEUSER, 1).map(w => w[0]);
+    const cache = new Map();
+    for (let t = 0; t <= 5; t += 0.37) assert.deepEqual(zaehle(stabileBelegung(t, roh, cache)), zaehle(roh(t)), JSON.stringify(schalter));
+  }
 });

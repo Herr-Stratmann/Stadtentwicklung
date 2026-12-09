@@ -9,15 +9,6 @@ const NACHLAUF = 0.03;    // kurze Ruhe am Ende von Schritt 3
 
 export const phasenDauer = tempo => 15000 / tempo;
 
-// Mehrheitsgruppe je Haus; bei Gleichstand gewinnt die zuerst vorkommende
-export function belegungAus(bewohner8) {
-  return bewohner8.map(w => {
-    const n = {};
-    for (const g of w) n[g] = (n[g] || 0) + 1;
-    return w.reduce((best, g) => (n[g] > n[best] ? g : best), w[0]);
-  });
-}
-
 export function erstelleAblauf({ t0, t1, alt, neu }) {
   const wechsel = alt.map((g, i) => (g !== neu[i] ? i : -1)).filter(i => i >= 0);
   return { t0, t1, alt, neu, weg: wechsel, zu: [...wechsel] };
@@ -64,6 +55,35 @@ export const ruheZustand = belegung => ({
 });
 
 export function bilanzText(zahlen, gruppen) {
-  const teile = gruppen.filter(g => zahlen[g.id]).map(g => `${zahlen[g.id]} ${g.name}`);
+  const teile = gruppen.filter(g => zahlen[g.id]).map(g => `${zahlen[g.id]} × ${g.name}`);
   return teile.length ? teile.join(', ') : 'niemand';
+}
+
+// Neue Belegung mit den Anteilen von „ziel“, aber nur Nettowanderung: Häuser einer schrumpfenden Gruppe werden frei,
+// wachsende Gruppen ziehen ein. (Die Rohbelegung sortiert die Gruppen jedes Mal neu auf die Häuser.)
+export function umverteilen(alt, ziel) {
+  const quote = {};
+  for (const g of ziel) quote[g] = (quote[g] || 0) + 1;
+  const neu = alt.map((g, i) => (g === ziel[i] ? (quote[g]--, g) : null));
+  const behalte = i => { if (neu[i] === null && quote[alt[i]] > 0) { neu[i] = alt[i]; quote[alt[i]]--; } };
+  // zuerst Häuser behalten, auf die laut Ziel keine wachsende Gruppe wartet
+  alt.forEach((_, i) => { if (!(quote[ziel[i]] > 0)) behalte(i); });
+  alt.forEach((_, i) => behalte(i));
+  alt.forEach((_, i) => {
+    if (neu[i] !== null) return;
+    const g = quote[ziel[i]] > 0 ? ziel[i] : Object.keys(quote).find(x => quote[x] > 0);
+    neu[i] = g; quote[g]--;
+  });
+  return neu;
+}
+
+// Belegung zur Zeit t, schrittweise (Raster 0,1) aus der Startbelegung fortgeschrieben – so bleiben Figuren an ihrem Haus,
+// bis ihre Gruppe wirklich schrumpft. rohBei(t) liefert die Rohbelegung; cache (Map) merkt sich die Rasterpunkte.
+export function stabileBelegung(t, rohBei, cache = new Map()) {
+  const k = Math.max(0, Math.ceil(t * 10 - 1e-6) - 1);
+  const raster = j => {
+    if (!cache.has(j)) cache.set(j, j === 0 ? rohBei(0) : umverteilen(raster(j - 1), rohBei(j / 10)));
+    return cache.get(j);
+  };
+  return t <= 0 ? raster(0) : umverteilen(raster(k), rohBei(t));
 }

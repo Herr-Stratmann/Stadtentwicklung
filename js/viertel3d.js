@@ -57,44 +57,81 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
     const geruest = new THREE.LineSegments(geruestGeo, geruestMat); geruest.position.y = (hoehe + 1.5) / 2; g.add(geruest);
     const fahne = new THREE.Group(); g.add(fahne);
     box(0.2, 4, 0.2, '#555', 2.5, hoehe + 2, 0, fahne); box(2.2, 1.3, 0.1, '#1ea974', 3.6, hoehe + 3.3, 0, fahne);
-    return { h, g, koerper, dach, ausbau, laden, graffiti, geruest, fahne };
+    return { h, g, koerper, dach, ausbau, laden, graffiti, geruest, fahne, hoehe };
   });
   const koerperListe = haeuser.map(x => x.koerper);
 
-  // Bewohner: drei Figuren vor jedem Haus; Fortziehende laufen zum Stadtrand, Zuziehende kommen von links
-  const N = HAEUSER.length * 3;
-  const figGeo = new THREE.CylinderGeometry(0.85, 0.85, 3.2, 10), figMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
-  wegwerf.push(figGeo, figMat);
-  const figuren = new THREE.InstancedMesh(figGeo, figMat, N); szene.add(figuren);
-  const laeufer = new THREE.InstancedMesh(figGeo, figMat.clone(), 60); szene.add(laeufer); wegwerf.push(laeufer.material);
-  const platz = HAEUSER.flatMap(h => [-2.2, 0, 2.2].map(q => {
-    const [vx, vz] = h.vorne, d = h.tiefe / 2 + 1.6;
-    return new THREE.Vector3(h.x + vx * d + vz * q, 1.6, h.z + vz * d - vx * q);
-  }));
+  // Bewohner: eine Figur je Haus (Mehrheit der Bewohner). Fortziehende tragen ↓, Zuziehende ↑; ein leerer Platz
+  // wird als Ring auf dem Boden gezeigt. Fortgezogene sammeln sich am Stadtrand. Die Lage liefert gentri-ablauf.js.
+  const N = HAEUSER.length, HOCH = 3.3;
+  const figGeo = new THREE.CapsuleGeometry(1.5, 3.4, 4, 12), figMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const pfeilAb = new THREE.ConeGeometry(1.4, 2.6, 14).rotateX(Math.PI), pfeilAuf = new THREE.ConeGeometry(1.4, 2.6, 14);
+  const pfeilMat = new THREE.MeshLambertMaterial({ color: '#1f2933' });
+  const ringGeo = new THREE.RingGeometry(1.2, 1.9, 24).rotateX(-Math.PI / 2), ringMat = new THREE.MeshBasicMaterial({ color: '#6f685e' });
+  wegwerf.push(figGeo, figMat, pfeilAb, pfeilAuf, pfeilMat, ringGeo, ringMat);
+  const menge = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; szene.add(m); return m; };
+  const figuren = menge(figGeo, figMat, 3 * N);            // vor den Häusern, unterwegs, am Stadtrand
+  const marker = { weg: menge(pfeilAb, pfeilMat, 2 * N), zu: menge(pfeilAuf, pfeilMat, 2 * N) };
+  const ringe = menge(ringGeo, ringMat, N);
+  const platz = HAEUSER.map(h => { const [vx, vz] = h.vorne, d = h.tiefe / 2 + 2.6; return [h.x + vx * d, h.z + vz * d]; });
+  // Plätze am Stadtrand: zwei Reihen zwischen den Wohnblöcken, Haus i hat einen festen Platz
+  const randPlatz = platz.map((_, i) => [STADTRAND.x0 + (i % 2 ? 23 : 11), STADTRAND.z0 + 2 + Math.floor(i / 2) * 2.9]);
+  const EINGANG = [-70, 0];
   const m4 = new THREE.Matrix4(), farbe = new THREE.Color(), unsichtbar = new THREE.Matrix4().makeScale(0, 0, 0);
-  platz.forEach((p, i) => { m4.makeTranslation(p.x, p.y, p.z); figuren.setMatrixAt(i, m4); figuren.setColorAt(i, farbe.set('#999')); });
-  for (let i = 0; i < 60; i++) { laeufer.setMatrixAt(i, unsichtbar); laeufer.setColorAt(i, farbe.set('#999')); }
-  let wege = [];       // {weg: [[x, z] …], start, dauer, gruppe} – Figuren laufen über die Straßen
-  const laeuft = (von, nach, start, gruppe) => {
-    const weg = strassenWeg([von.x, von.z], [nach.x, nach.z]);
-    const laenge = weg.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - weg[i][0], p[1] - weg[i][1]), 0);
-    return { weg, start, dauer: 900 + laenge * 22, gruppe };
+  const wegCache = new Map();
+  const wegVon = (i, richtung) => {
+    const k = `${i}|${richtung}`;
+    if (!wegCache.has(k)) wegCache.set(k, richtung === 'weg' ? strassenWeg(platz[i], randPlatz[i]) : strassenWeg(EINGANG, platz[i]));
+    return wegCache.get(k);
   };
-  let alteBelegung = null;
+  let letzteFiguren = null;
   let hervorGruppe = null;
   const figurFarbe = g => (hervorGruppe && g !== hervorGruppe ? '#d4d1cb' : GRUPPEN_FARBEN[g]);
+
+  function zeigeFiguren(z) {
+    letzteFiguren = z;
+    let f = 0, r = 0;
+    const n = { weg: 0, zu: 0 };
+    const pfeilSetzen = (pfeil, x, y, zz, groesse) => { m4.makeScale(groesse, groesse, groesse).setPosition(x, y, zz); marker[pfeil].setMatrixAt(n[pfeil]++, m4); };
+    const stelle = ([x, zz], gruppe, pfeil) => {
+      m4.makeTranslation(x, HOCH, zz); figuren.setMatrixAt(f, m4); figuren.setColorAt(f, farbe.set(figurFarbe(gruppe))); f++;
+      if (pfeil) pfeilSetzen(pfeil, x, HOCH + 5.5, zz, 0.6);
+    };
+    z.plaetze.forEach((p, i) => {
+      if (p.leer) { m4.makeTranslation(platz[i][0], 0.09, platz[i][1]); ringe.setMatrixAt(r++, m4); }
+      else stelle(platz[i], p.gruppe, null);
+      // Pfeil groß über dem Dach: auch sichtbar, wenn die Figur hinter dem Haus steht
+      if (p.marker) pfeilSetzen(p.marker, HAEUSER[i].x, haeuser[i].hoehe + 7.5, HAEUSER[i].z, 1.6);
+    });
+    for (const l of z.laeufer) stelle(punktAufWeg(wegVon(l.i, l.richtung), l.f), l.gruppe, l.richtung);
+    for (const x of z.amRand) stelle(randPlatz[x.i], x.gruppe, null);
+    for (let j = f; j < 3 * N; j++) figuren.setMatrixAt(j, unsichtbar);
+    for (let j = r; j < N; j++) ringe.setMatrixAt(j, unsichtbar);
+    for (const k of ['weg', 'zu']) { for (let j = n[k]; j < 2 * N; j++) marker[k].setMatrixAt(j, unsichtbar); marker[k].instanceMatrix.needsUpdate = true; }
+    figuren.instanceMatrix.needsUpdate = true; ringe.instanceMatrix.needsUpdate = true;
+    if (figuren.instanceColor) figuren.instanceColor.needsUpdate = true;
+  }
 
   // Etiketten
   let heldenEtiketten = [], heldenMeshes = [];
   const feste = [
     { text: 'Pionier-Straße', pos: new THREE.Vector3(PIONIERSTRASSE.x, 1, PIONIERSTRASSE.z) },
-    { text: 'preiswerte Quartiere am Stadtrand', pos: new THREE.Vector3((STADTRAND.x0 + STADTRAND.x1) / 2, 24, STADTRAND.z0 + 4) }
-  ].map(e => { const el = document.createElement('div'); el.className = 'etikett3d'; el.textContent = e.text; buehne.append(el); return { ...e, el }; });
+    { text: 'preiswerte Quartiere am Stadtrand', pos: new THREE.Vector3((STADTRAND.x0 + STADTRAND.x1) / 2, 24, STADTRAND.z0 + 4) },
+    { text: '', pos: new THREE.Vector3(STADTRAND.x1 + 2, 0, STADTRAND.z1 + 6), art: 'zaehler weg', aus: true },
+    { text: '', pos: new THREE.Vector3(-46, 0, 8), art: 'zaehler zu', aus: true }
+  ].map(e => { const el = document.createElement('div'); el.className = `etikett3d ${e.art ?? ''}`; el.textContent = e.text; buehne.append(el); return { ...e, el }; });
+  const [, , zaehlerWeg, zaehlerZu] = feste;
+  function zeigeZaehler(z) {
+    for (const [e, text] of [[zaehlerWeg, z?.weg], [zaehlerZu, z?.zu]]) {
+      e.aus = !text;
+      if (text && text !== e.el.textContent) { e.el.textContent = text; e.b = 0; }
+    }
+  }
   function setzeEtiketten() {
     const etiketten = [...heldenEtiketten, ...feste];
     const r = buehne.getBoundingClientRect();
     const liste = etiketten.map(e => {
-      const p = e.pos.clone().project(kamera), sichtbar = p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02;
+      const p = e.pos.clone().project(kamera), sichtbar = !e.aus && p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02;
       if (sichtbar && !e.b) { e.el.style.display = 'block'; e.b = e.el.offsetWidth; e.h = e.el.offsetHeight; }
       return { x: ((p.x + 1) / 2) * r.width, y: ((1 - p.y) / 2) * r.height, b: e.b || 0, h: e.h || 0, sichtbar };
     });
@@ -123,21 +160,7 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   let bedarf = true;
   const anfordern = () => { bedarf = true; };
   steuerung.addEventListener('change', anfordern);
-  renderer.setAnimationLoop(jetzt => {
-    if (wege.length) {
-      let i = 0;
-      wege = wege.filter(w => {
-        const f = Math.min(1, Math.max(0, (jetzt - w.start) / w.dauer));
-        if (f >= 1) return false;
-        const [px, pz] = punktAufWeg(w.weg, f * f * (3 - 2 * f));
-        m4.makeTranslation(px, 1.6, pz); laeufer.setMatrixAt(i, m4); laeufer.setColorAt(i, farbe.set(figurFarbe(w.gruppe))); i++;
-        return true;
-      });
-      for (let j = i; j < 60; j++) laeufer.setMatrixAt(j, unsichtbar);
-      laeufer.instanceMatrix.needsUpdate = true; laeufer.instanceColor.needsUpdate = true;
-      bedarf = true;
-      if (!wege.length) { for (let j = 0; j < 60; j++) laeufer.setMatrixAt(j, unsichtbar); laeufer.instanceMatrix.needsUpdate = true; }
-    }
+  renderer.setAnimationLoop(() => {
     if (!bedarf) return;
     bedarf = false;
     renderer.render(szene, kamera);
@@ -157,8 +180,8 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
     if (treffer) waehle(treffer.object.userData.nr);
   });
 
-  // Zustand darstellen: {stufen[], sanierung[], mieten[], bewohner[][3], ebene, gemeinwohl, gewaehlt}
-  function setze(z, { uebergang = false } = {}) {
+  // Zustand darstellen: {stufen[], sanierung[], mieten[], figuren (Ablauf- oder Ruhezustand), zaehlerText, ebene, gemeinwohl, gewaehlt}
+  function setze(z) {
     haeuser.forEach((x, i) => {
       const s = z.stufen[i];
       const koerperFarbe = z.ebene === 'zustand' ? STUFEN_FARBEN[s] : NEUTRAL;
@@ -172,35 +195,8 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
       x.geruest.visible = !!z.sanierung[i];
       x.fahne.visible = !!(z.gemeinwohl && x.h.gemeinwohl);
     });
-    const neu = z.bewohner.flat();
-    if (uebergang && alteBelegung) {
-      // Nur echte Abnahmen einer Gruppe laufen zum Stadtrand (keine Umsortierungen)
-      const zaehle = l => l.reduce((m, g) => (m[g] = (m[g] || 0) + 1, m), {});
-      const a = zaehle(alteBelegung), b = zaehle(neu), jetzt = performance.now();
-      for (const g of Object.keys(a)) {
-        let weg = (a[g] || 0) - (b[g] || 0);
-        for (let i = 0; i < alteBelegung.length && weg > 0 && wege.length < 60; i++) {
-          if (alteBelegung[i] === g && neu[i] !== g) {
-            weg--;
-            const ziel = new THREE.Vector3(STADTRAND.x0 + 4 + Math.random() * 18, 1.6, STADTRAND.z0 + 4 + Math.random() * 52);
-            wege.push(laeuft(platz[i], ziel, jetzt + Math.random() * 300, g));
-          }
-        }
-      }
-      // Zuzüge: neue Bewohner kommen vom Rand der Innenstadt (links) zu ihrem Haus
-      for (const g of Object.keys(b)) {
-        let neuZu = (b[g] || 0) - (a[g] || 0);
-        for (let i = 0; i < neu.length && neuZu > 0 && wege.length < 60; i++) {
-          if (neu[i] === g && alteBelegung[i] !== g) {
-            neuZu--;
-            wege.push(laeuft(new THREE.Vector3(-70, 1.6, 0), platz[i], jetzt + Math.random() * 300, g));
-          }
-        }
-      }
-    }
-    alteBelegung = neu;
-    neu.forEach((g, i) => figuren.setColorAt(i, farbe.set(figurFarbe(g))));
-    figuren.instanceColor.needsUpdate = true;
+    zeigeFiguren(z.figuren);
+    zeigeZaehler(z.zaehlerText);
     const schattenSchluessel = `${z.stufen.join('')}|${z.sanierung.map(Number).join('')}|${!!z.gemeinwohl}`;
     if (schattenSchluessel !== letzterSchatten) { letzterSchatten = schattenSchluessel; renderer.shadowMap.needsUpdate = true; }
     anfordern();
@@ -227,8 +223,7 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   // Eine Gruppe hervorheben (Einblendung des Modells): nur ihre Figuren bleiben farbig
   function hebeGruppe(g) {
     hervorGruppe = g;
-    (alteBelegung ?? []).forEach((x, i) => figuren.setColorAt(i, farbe.set(figurFarbe(x))));
-    if (figuren.instanceColor) figuren.instanceColor.needsUpdate = true;
+    if (letzteFiguren) zeigeFiguren(letzteFiguren);
     anfordern();
   }
 
@@ -241,7 +236,7 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
       renderer.setAnimationLoop(null); beobachter.disconnect(); steuerung.dispose();
       [...feste, ...heldenEtiketten].forEach(e => e.el.remove());
       heldenMeshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
-      wegwerf.forEach(x => x.dispose()); figuren.dispose(); laeufer.dispose();
+      wegwerf.forEach(x => x.dispose()); [figuren, ringe, marker.weg, marker.zu].forEach(m => m.dispose());
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     }
   };
