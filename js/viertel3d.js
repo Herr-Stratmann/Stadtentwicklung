@@ -61,10 +61,10 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   });
   const koerperListe = haeuser.map(x => x.koerper);
 
-  // Bewohner: eine Figur je Haus (Mehrheit der Bewohner). Fortziehende tragen ↓, Zuziehende ↑; ein leerer Platz
+  // Bewohner: eine Figur je Haus (vereinfacht für seine Bewohner). Fortziehende tragen ↓, Zuziehende ↑; ein leerer Platz
   // wird als Ring auf dem Boden gezeigt. Fortgezogene sammeln sich am Stadtrand. Die Lage liefert gentri-ablauf.js.
   const N = HAEUSER.length, HOCH = 3.3;
-  const figGeo = new THREE.CapsuleGeometry(1.5, 3.4, 4, 12), figMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const figGeo = new THREE.CapsuleGeometry(1.15, 3.4, 4, 12), figMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   const pfeilAb = new THREE.ConeGeometry(1.4, 2.6, 14).rotateX(Math.PI), pfeilAuf = new THREE.ConeGeometry(1.4, 2.6, 14);
   const pfeilMat = new THREE.MeshLambertMaterial({ color: '#1f2933' });
   const ringGeo = new THREE.RingGeometry(1.2, 1.9, 24).rotateX(-Math.PI / 2), ringMat = new THREE.MeshBasicMaterial({ color: '#6f685e' });
@@ -73,7 +73,7 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
   const figuren = menge(figGeo, figMat, 3 * N);            // vor den Häusern, unterwegs, am Stadtrand
   const marker = { weg: menge(pfeilAb, pfeilMat, 2 * N), zu: menge(pfeilAuf, pfeilMat, 2 * N) };
   const ringe = menge(ringGeo, ringMat, N);
-  const platz = HAEUSER.map(h => { const [vx, vz] = h.vorne, d = h.tiefe / 2 + 2.6; return [h.x + vx * d, h.z + vz * d]; });
+  const platz = HAEUSER.map(h => { const [vx, vz] = h.vorne, d = h.tiefe / 2 + 1.6; return [h.x + vx * d, h.z + vz * d]; });
   // Plätze am Stadtrand: zwei Reihen zwischen den Wohnblöcken, Haus i hat einen festen Platz
   const randPlatz = platz.map((_, i) => [STADTRAND.x0 + (i % 2 ? 23 : 11), STADTRAND.z0 + 2 + Math.floor(i / 2) * 2.9]);
   const EINGANG = [-70, 0];
@@ -210,8 +210,9 @@ export function erstelleViertelAnsicht(buehne, { HAEUSER, STADTRAND, PIONIERSTRA
     heldenEtiketten.forEach(e => e.el.remove());
     heldenMeshes = []; heldenEtiketten = [];
     for (const p of liste) {
-      const h = HAEUSER[p.haus - 1], [vx, vz] = h.vorne, d = h.tiefe / 2 + 4.5;
-      const pos = p.bewegung === 'weg' ? new THREE.Vector3(50, 0, h.z) : new THREE.Vector3(h.x + vx * d, 0, h.z + vz * d);
+      // neben der Hausfigur (seitlich versetzt), damit sie sich nicht mit der Figur gegenüber überschneidet
+      const h = HAEUSER[p.haus - 1], [vx, vz] = h.vorne, d = h.tiefe / 2 + 1.6, q = 3.2;
+      const pos = p.bewegung === 'weg' ? new THREE.Vector3(50, 0, h.z) : new THREE.Vector3(h.x + vx * d + vz * q, 0, h.z + vz * d - vx * q);
       const m = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 5, 14), new THREE.MeshLambertMaterial({ color: GRUPPEN_FARBEN[p.gruppe], emissive: '#222' }));
       m.position.set(pos.x, 2.5, pos.z); szene.add(m); heldenMeshes.push(m);
       const el = document.createElement('div'); el.className = 'etikett3d held'; el.textContent = `${p.name} ${PFEIL[p.bewegung] ?? ''}`; buehne.append(el);

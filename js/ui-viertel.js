@@ -4,7 +4,7 @@ import { webglMoeglich } from './modell3d.js';
 import { erstelleViertelAnsicht } from './viertel3d.js';
 import { HAEUSER, STADTRAND, PIONIERSTRASSE } from './modelle/viertel.js';
 import { phaseAus, hausStufe, sanierungLaeuft, verteileBewohner, miete, naechsterHalt, trendsInPhase } from './gentri.js';
-import { stabileBelegung, umverteilen, erstelleAblauf, ablaufZustand, ruheZustand, phasenDauer, bilanzText } from './gentri-ablauf.js';
+import { stabileBelegung, umverteilen, erstelleAblauf, ablaufZustand, ruheZustand, phasenDauer, bilanzText, startDerPhase, wohnungenFuer } from './gentri-ablauf.js';
 import { kurvenSvg } from './kurvensvg.js';
 import { hausAufrissSvg } from './aufriss.js';
 import { heldenImViertel } from './ld.js';
@@ -92,7 +92,7 @@ export function erstelleViertelModul(speicher) {
   function schrittText(z, ab) {
     const { a } = ab;
     if (z.schritt === 1) return `Schritt 1 von 3 · Häuser verändern sich: ${ab.haeuser || 'kaum Veränderung'}. Miete im Mittel ${euro(ab.mieteVon)} → ${euro(ab.mieteBis)} €/m² (Annahme).`;
-    if (z.schritt === 2) return a.weg.length ? `Schritt 2 von 3 · Wegzug: ${figuren(a.weg.length)} mit ↓ ziehen nacheinander weg – an den Stadtrand. Ihre Plätze bleiben leer (Ring).` : 'Schritt 2 von 3 · Wegzug: In dieser Phase zieht niemand weg.';
+    if (z.schritt === 2) return a.weg.length ? `Schritt 2 von 3 · Wegzug: ${figuren(a.weg.length)} mit ↓ ziehen nacheinander aus dem Viertel weg (im Modell sammeln sie sich am Stadtrand). Ihre Plätze bleiben leer (Ring).` : 'Schritt 2 von 3 · Wegzug: In dieser Phase zieht niemand weg.';
     if (z.schritt === 3) return a.zu.length ? `Schritt 3 von 3 · Zuzug: ${figuren(a.zu.length)} mit ↑ kommen über die Hauptstraße und ziehen in die leeren Wohnungen.` : 'Schritt 3 von 3 · Zuzug: In dieser Phase zieht niemand zu.';
     return `Phase ${ab.k + 1} abgeschlossen – die Bilanz steht unter dem Modell.${ab.k < 4 ? ' Weiter mit ▶.' : ''}`;
   }
@@ -125,11 +125,12 @@ export function erstelleViertelModul(speicher) {
   }
   const kennzahlen = (anzahl, m) => `Im Modell: Miete im Mittel ca. ${m.toFixed(1).replace('.', ',')} €/m² (Annahme) · Häuser: ${HAUSSTUFEN.map((h, s) => anzahl[s] ? `${anzahl[s]} ${esc(h.name)}` : '').filter(Boolean).join(', ')}`;
 
-  function aufriss(r) {
-    const i = gewaehlt - 1, h = HAEUSER[i], s = r.stufen[i];
-    const z = Object.fromEntries(GRUPPEN.map(x => [x.id, r.bewohner8[i].filter(y => y === x.id).length]));
-    const wohnungen = r.bewohner8[i].slice(0, h.stockwerke * 2);
-    while (wohnungen.length < h.stockwerke * 2) wohnungen.push(r.bewohner8[i][wohnungen.length % 8]);
+  // Wohnungen passend zur Figur vor dem Haus (sie stellt die Mehrheit), Rest aus der Mischung des Modells
+  function aufriss(r, figur) {
+    const i = gewaehlt - 1, h = HAEUSER[i], s = r.stufen[i], acht = wohnungenFuer(figur, r.bewohner8[i]);
+    const z = Object.fromEntries(GRUPPEN.map(x => [x.id, acht.filter(y => y === x.id).length]));
+    const wohnungen = acht.slice(0, h.stockwerke * 2);
+    while (wohnungen.length < h.stockwerke * 2) wohnungen.push(acht[wohnungen.length % 8]);
     return `
       <p class="leise">Haus ${h.nr} · Stufe: ${esc(HAUSSTUFEN[s].name)}${r.sanierung[i] ? ' · Sanierung läuft' : ''}${g().schalter.gemeinwohl && h.gemeinwohl ? ' · Gemeinwohl-Haus' : ''}</p>
       <div class="aufriss">${hausAufrissSvg({ haus: h, stufe: s, sanierung: r.sanierung[i], wohnungen, miete: r.mieten[i], laden: HAUSSTUFEN[s].laden })}</div>
@@ -143,7 +144,7 @@ export function erstelleViertelModul(speicher) {
     const teile = ebene === 'zustand' ? HAUSSTUFEN.map((h, s) => punkt(STUFEN_FARBEN[s], h.name)).concat(punkt('#e0a800', 'Gerüst: Sanierung läuft'))
       : ebene === 'miete' ? [`<span class="legende-eintrag">Dachfarbe = Miete (Annahme): <span class="mietskala"></span> 6 → 15 €/m²</span>`]
         : [];
-    return teile.join('') + `<div class="leise">Jede Figur steht vereinfacht für die Bewohner eines Hauses: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} ↓ über dem Dach = Bewohner ziehen weg (an den Stadtrand) · ↑ = neu zugezogen (von links über die Hauptstraße) · Ring = Wohnungen gerade leer. Nicht jeder Wegzug ist Verdrängung.</div>`;
+    return teile.join('') + `<div class="leise">Jede Figur steht vereinfacht für die Bewohner eines Hauses: ${GRUPPEN.map(x => punkt(GRUPPEN_FARBEN[x.id], x.name)).join('')} ↓ über dem Dach = Bewohner ziehen aus dem Viertel weg (im Modell: Sammelpunkt am Stadtrand; untere Schichten oft an den Stadtrand, Pioniere eher in ein günstigeres Viertel) · ↑ = neu zugezogen (von links über die Hauptstraße) · Ring = Wohnungen gerade leer. Nicht jeder Wegzug ist Verdrängung.</div>`;
   }
 
   function schalterTafel() {
@@ -179,8 +180,9 @@ export function erstelleViertelModul(speicher) {
     $('gv-haus').value = gewaehlt ?? '';
     if (gewaehlt) {
       // Aufriss nur neu bauen, wenn sich am gewählten Haus etwas ändert (sonst gehen Klicks beim Abspielen verloren)
-      const i = gewaehlt - 1, schluessel = `${gewaehlt}|${r.stufen[i]}|${r.sanierung[i]}|${r.bewohner8[i].join()}|${r.mieten[i]}`;
-      if (schluessel !== aufrissSchluessel) { aufrissSchluessel = schluessel; mitFokus($('gv-tafel'), () => { $('gv-tafel').innerHTML = aufriss(r); }); }
+      const i = gewaehlt - 1, figur = figurenLage.plaetze[i].gruppe;
+      const schluessel = `${gewaehlt}|${r.stufen[i]}|${r.sanierung[i]}|${r.bewohner8[i].join()}|${r.mieten[i]}|${figur}`;
+      if (schluessel !== aufrissSchluessel) { aufrissSchluessel = schluessel; mitFokus($('gv-tafel'), () => { $('gv-tafel').innerHTML = aufriss(r, figur); }); }
     } else if (k !== letztePhase || !$('gv-kennzahlen')) {
       aufrissSchluessel = null;
       // Notiz behält Fokus und Cursor, geöffnete Abschnitte bleiben offen
@@ -228,13 +230,13 @@ export function erstelleViertelModul(speicher) {
   function spiele() {
     if (!ablauf || ablauf.p >= 1) {
       if (g().t >= 5) g().t = 0;
-      const t0 = g().t, halt = naechsterHalt(t0);
+      const t0 = startDerPhase(g().t), halt = naechsterHalt(t0);
       ablauf = neuerAblauf(t0, halt < 5 ? halt - 0.001 : 5);
     }
     let zuletzt = performance.now();
     $('gv-abspielen').textContent = '⏸ Anhalten';
     const schritt = jetzt => {
-      ablauf.p = Math.min(1, ablauf.p + Math.max(0, jetzt - zuletzt) / phasenDauer(tempo));
+      ablauf.p = Math.min(1, ablauf.p + Math.min(100, Math.max(0, jetzt - zuletzt)) / phasenDauer(tempo, ablauf.a));   // nach Sperre/App-Wechsel kein Sprung
       zuletzt = Math.max(zuletzt, jetzt);
       zeichne();
       if (ablauf.p >= 1) {

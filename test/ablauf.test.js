@@ -142,3 +142,34 @@ test('stabileBelegung mit Eingriffen: Anteile stimmen zu jeder Zeit', () => {
     for (let t = 0; t <= 5; t += 0.37) assert.deepEqual(zaehle(stabileBelegung(t, roh, cache)), zaehle(roh(t)), JSON.stringify(schalter));
   }
 });
+
+import { startDerPhase, wohnungenFuer } from '../js/gentri-ablauf.js';
+
+test('startDerPhase: ein neuer Ablauf beginnt am Anfang der Phase (keine Teil-Bilanz)', () => {
+  assert.equal(startDerPhase(0.5), 0);
+  assert.equal(startDerPhase(2.6), 1.999);      // Phase 3 ganz: 1.999 → 2.999
+  assert.equal(startDerPhase(1.999), 1.999);    // Halt am Ende von Phase 2: nächste Phase beginnt hier
+  assert.equal(startDerPhase(0.999), 0.999);
+});
+
+test('Viele Wanderungen: höchstens drei Figuren gleichzeitig unterwegs, Phase dafür länger', () => {
+  const alt = Array(12).fill('untere'), neu = Array(12).fill('pioniere');
+  const a = erstelleAblauf({ t0: 1, t1: 1.999, alt, neu });
+  let hoechst = 0;
+  for (let p = 0; p <= 1; p += 0.001) hoechst = Math.max(hoechst, ablaufZustand(a, p).laeufer.length);
+  assert.ok(hoechst <= 3, `gleichzeitig ${hoechst}`);
+  assert.ok(phasenDauer(1, a) > 15000 && phasenDauer(1, a) < 45000, `${phasenDauer(1, a)}`);
+  assert.deepEqual(ablaufZustand(a, 1).zaehler.zu, { pioniere: 12 });
+  // wenige Wanderungen: Normaltempo bleibt 15 s
+  assert.equal(phasenDauer(1, erstelleAblauf({ t0: 1, t1: 1.999, alt: ['untere', 'andere'], neu: ['pioniere', 'andere'] })), 15000);
+});
+
+test('wohnungenFuer: die Gruppe der Figur stellt die Mehrheit der 8 Wohnungen, der Rest aus der Modellmischung', () => {
+  const w = wohnungenFuer('untere', ['pioniere', 'gentrifier', 'pioniere', 'pioniere', 'gentrifier', 'pioniere', 'pioniere', 'pioniere']);
+  assert.equal(w.length, 8);
+  assert.equal(w.filter(x => x === 'untere').length, 5);
+  assert.deepEqual(w.filter(x => x !== 'untere'), ['pioniere', 'gentrifier', 'pioniere']);
+  const schon = ['untere', 'untere', 'untere', 'untere', 'untere', 'untere', 'andere', 'untere'];
+  assert.deepEqual(wohnungenFuer('untere', schon), schon, 'schon Mehrheit: unverändert');
+  assert.deepEqual(wohnungenFuer(null, schon), schon, 'leerer Platz: Modellmischung');
+});
