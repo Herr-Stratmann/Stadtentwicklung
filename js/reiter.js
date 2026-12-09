@@ -6,11 +6,15 @@ export const MODULE_JE_REITER = {
 };
 const EINSTIEG = { entstehung: 'epochen', entwicklung: 'koeln', gentrifizierung: 'viertel' };
 
-export function routeAusHash(hash, aktuell = 'entstehung') {
+// Vorübergehend ausgeblendete Reiter (Knopf verborgen, Adressen führen zum Start). Zum Einblenden: [] eintragen.
+export const AUSGEBLENDET = ['gentrifizierung'];
+
+export function routeAusHash(hash, aktuell = 'entstehung', ausgeblendet = AUSGEBLENDET) {
   const ziel = String(hash ?? '').replace(/^#/, '');
-  if (EINSTIEG[ziel]) return { reiter: ziel, modul: EINSTIEG[ziel] };
-  if (MODULE_JE_REITER[aktuell]?.includes(ziel)) return { reiter: aktuell, modul: ziel };
-  for (const [reiter, module] of Object.entries(MODULE_JE_REITER)) if (module.includes(ziel)) return { reiter, modul: ziel };
+  const sichtbar = Object.entries(MODULE_JE_REITER).filter(([r]) => !ausgeblendet.includes(r));
+  if (EINSTIEG[ziel] && !ausgeblendet.includes(ziel)) return { reiter: ziel, modul: EINSTIEG[ziel] };
+  if (!ausgeblendet.includes(aktuell) && MODULE_JE_REITER[aktuell]?.includes(ziel)) return { reiter: aktuell, modul: ziel };
+  for (const [reiter, module] of sichtbar) if (module.includes(ziel)) return { reiter, modul: ziel };
   return { reiter: 'entstehung', modul: 'epochen' };
 }
 

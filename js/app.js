@@ -13,7 +13,7 @@ import { erstelleLageModul } from './ui-lage.js';
 import { erstelleQuizModul } from './ui-quiz.js';
 import { erstelleSicherungsModul } from './ui-sicherung.js';
 import { esc, $ } from './dom.js';
-import { routeAusHash, verborgeneAbschnitte } from './reiter.js';
+import { routeAusHash, verborgeneAbschnitte, AUSGEBLENDET } from './reiter.js';
 import { erstelleKoelnModul } from './ui-koeln.js';
 import { erstelleZeitreiseModul } from './ui-zeitreise.js';
 import { erstelleLeitbildModul } from './ui-leitbilder.js';
@@ -58,6 +58,8 @@ function start() {
     entwicklung: ['Köln – Entwicklung einer Stadt', 'Wie hat sich <em>eine</em> Stadt über 2000 Jahre verändert? Phasen, Leitbilder und ihre Spuren im heutigen Köln (D 186–189).'],
     gentrifizierung: ['Gentrifizierung – Wohnen im Kern der Stadt', 'Wie verändert sich ein innerstädtisches Altbauviertel, wenn es „entdeckt“ wird? Wer kommt, wer geht – und warum (D 198 f.)?']
   };
+  // Ausgeblendete Reiter: Knopf verbergen
+  document.querySelectorAll('[data-reiter]').forEach(b => { if (AUSGEBLENDET.includes(b.dataset.reiter)) b.hidden = true; });
   function setzeReiter(neu) {
     reiter = neu;
     for (const r of Object.keys(KOPF)) document.body.classList.toggle('reiter-' + r, r === neu && r !== 'entstehung');

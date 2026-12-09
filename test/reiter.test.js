@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routeAusHash, MODULE_JE_REITER } from '../js/reiter.js';
+import { routeAusHash, MODULE_JE_REITER, AUSGEBLENDET } from '../js/reiter.js';
 
 test('Module der Entstehung landen im Reiter Entstehung', () => {
   assert.deepEqual(routeAusHash('#quiz'), { reiter: 'entstehung', modul: 'quiz' });
@@ -24,14 +24,23 @@ test('Ergebnisse gehören zu beiden Reitern und bleiben im aktuellen', () => {
 });
 
 test('Reiter Gentrifizierung: Einstieg, Module und Ergebnisse', () => {
-  assert.deepEqual(routeAusHash('#gentrifizierung'), { reiter: 'gentrifizierung', modul: 'viertel' });
-  assert.deepEqual(routeAusHash('#kurven'), { reiter: 'gentrifizierung', modul: 'kurven' });
-  assert.deepEqual(routeAusHash('#ld'), { reiter: 'gentrifizierung', modul: 'ld' });
-  assert.deepEqual(routeAusHash('#ergebnisse', 'gentrifizierung'), { reiter: 'gentrifizierung', modul: 'ergebnisse' });
+  assert.deepEqual(routeAusHash('#gentrifizierung', 'entstehung', []), { reiter: 'gentrifizierung', modul: 'viertel' });
+  assert.deepEqual(routeAusHash('#kurven', 'entstehung', []), { reiter: 'gentrifizierung', modul: 'kurven' });
+  assert.deepEqual(routeAusHash('#ld', 'entstehung', []), { reiter: 'gentrifizierung', modul: 'ld' });
+  assert.deepEqual(routeAusHash('#ergebnisse', 'gentrifizierung', []), { reiter: 'gentrifizierung', modul: 'ergebnisse' });
   assert.deepEqual(MODULE_JE_REITER.gentrifizierung, ['viertel', 'kurven', 'ld', 'wirklichkeit', 'ergebnisse']);
 });
 
 test('Beim Aufruf eines Moduls ist nur dessen Abschnitt sichtbar (auch beim ersten Aufruf per Adresse)', async () => {
   const { verborgeneAbschnitte } = await import('../js/reiter.js');
   assert.deepEqual(verborgeneAbschnitte(['epochen', 'koeln', 'ld'], 'ld'), { epochen: true, koeln: true, ld: false });
+});
+
+test('Ausgeblendeter Reiter (Gentrifizierung, vorübergehend): Adressen führen zum Start, Ergebnisse bleiben erreichbar', () => {
+  assert.deepEqual(AUSGEBLENDET, ['gentrifizierung']);
+  assert.deepEqual(routeAusHash('#gentrifizierung'), { reiter: 'entstehung', modul: 'epochen' });
+  assert.deepEqual(routeAusHash('#viertel'), { reiter: 'entstehung', modul: 'epochen' });
+  assert.deepEqual(routeAusHash('#ld', 'gentrifizierung'), { reiter: 'entstehung', modul: 'epochen' });
+  assert.deepEqual(routeAusHash('#ergebnisse', 'gentrifizierung'), { reiter: 'entstehung', modul: 'ergebnisse' });
+  assert.deepEqual(routeAusHash('#detektiv'), { reiter: 'entwicklung', modul: 'detektiv' });
 });
